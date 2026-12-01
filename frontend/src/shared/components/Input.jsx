@@ -19,30 +19,25 @@ export default function Input({
             border border-border-clear
             text-text-secondary
             hover:border-border-hover
-            focus:border-brand
             
 
         `, 
         secondary: `
-            border-red-300
-            bg-gray-300
+            border-danger-field-border
+            bg-surface-muted
         `, 
         tertiary: `
             border border-border-clear
             bg-background-input
             text-text-secondary
             hover:border-brand
-            focus:border-brand
-            focus:bg-white
-            focus:outline-none
+            focus:bg-background-div
             `,
          quaternary: `
             border border-border-clear
             bg-background-input
             text-text-secondary
             hover:border-brand
-            focus:border-brand
-            focus:outline-none
         `
     }
     const sizes = {
@@ -92,7 +87,7 @@ export default function Input({
                             ? "-mb-0"
                             : "-mb-1"
                     }
-                    ${error ? "text-red-800" : "text-[color:var(--text-primary)]"}
+                    ${error ? "text-danger-emphasis" : "text-text-primary"}
                 `}
             > 
                 {label}
@@ -138,15 +133,12 @@ export default function Input({
                         text-body
                         
 
-                        focus:outline-none
-                        focus:ring-2
-                        focus:ring-ring
-                        focus:ring-brand
+                        focus:outline-hidden
                         ${variants[variant]}
                         ${variant === "quaternary" ? "pr-11" : ""}
                         ${sizes[size]}
 
-                        ${error ? "border-red-800" : ""}
+                        ${error ? "border-danger-emphasis focus:border-danger-emphasis" : "focus:border-brand"}
                     `}
                         {...props}
                     />
@@ -163,7 +155,7 @@ export default function Input({
                             items-center
                             justify-center
                             text-text-secondary
-                            hover:text-brand
+                            hover:text-brand-accent
                         "
                         aria-label={
                             showPassword
@@ -189,7 +181,7 @@ export default function Input({
             
             {/*Feedback*/}
             {error && (
-                <p className="text-caption text-red-800 place-self-start">{error}</p>
+                <p className="text-caption text-danger-emphasis place-self-start">{error}</p>
             )}
         </div>
     );

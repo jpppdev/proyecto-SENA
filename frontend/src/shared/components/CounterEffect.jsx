@@ -18,7 +18,7 @@ export default function CounterEffect(){
                 <p>{message}</p>
 
             {/*cada vez que se oprime el boton se incrementa el contador */}
-                <button onClick={() => setCount(count + 1)} className="border p-6 bg-green-300"> Incrementar </button>
+                <button onClick={() => setCount(count + 1)} className="border p-6 bg-positive-track"> Incrementar </button>
             </div>
         )
 }

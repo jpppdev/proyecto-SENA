@@ -168,7 +168,7 @@ export default function MenuReportConfigModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/50 backdrop-blur-sm px-4">
+    <div className="fixed inset-0 z-[999] flex items-center justify-center bg-backdrop/50 backdrop-blur-sm px-4">
       <form
         onSubmit={handleGenerate}
         className="relative w-full max-w-[560px] bg-background-div rounded-3xl shadow-2xl p-6"
@@ -222,7 +222,7 @@ export default function MenuReportConfigModal({
                 <div
                   className={`flex h-5 w-5 items-center justify-center rounded border-2 transition-colors ${
                     fields[key]
-                      ? "border-brand bg-brand text-text-primary"
+                      ? "border-brand bg-brand text-brand-button-text"
                       : "border-border-strong bg-transparent group-hover:border-brand"
                   }`}
                 >
@@ -272,7 +272,7 @@ export default function MenuReportConfigModal({
         {/* Botones */}
         <div className="w-full flex items-center justify-end gap-2 pt-2">
           <Button
-            variant="secondary"
+            variant="tertiary"
             type="button"
             size="md"
             onClick={onClose}

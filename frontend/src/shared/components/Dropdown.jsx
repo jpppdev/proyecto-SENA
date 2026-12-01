@@ -103,14 +103,15 @@ export function DropdownContent({ children, className = "" }) {
         mt-1
         min-w-48
         border
-        text-text-inverse
+        border-border-clear2
+        bg-background-div
+        text-text-primary
         p-1
-        dark:bg-neutral-950/80
         backdrop-blur-[1px]
         shadow-lg
         rounded-2xl
         overflow-hidden
-        hover:shadow-black
+        hover:shadow-backdrop
         transition-shadow duration-700
         ${className}
       `}
@@ -128,7 +129,7 @@ export function DropdownItem({
   asChild = false,
 }) {
   const { setOpen } = useContext(DropdownContext);
-  const itemClassName = `block w-full rounded-lg px-3 py-2 text-left transition-colors hover:bg-gray-500 focus:bg-gray-100 ${className}`;
+  const itemClassName = `block w-full rounded-lg px-3 py-2 text-left transition-colors hover:bg-surface-muted focus-visible:bg-brand-light ${className}`;
 
   const handleClick = (event) => {
     onClick?.(event);

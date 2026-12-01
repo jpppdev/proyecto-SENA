@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import { Breadcrumbs, Button } from "@/shared";
+import { usePermissions } from "@/features/permissions";
 import { getOrderById, updateOrderStatus, disableOrder } from "../services/orderServices";
 import { showSuccessAlert, showErrorAlert, showDisableAlert } from "@/shared/services/alertService";
 
@@ -23,6 +24,7 @@ export default function OrderViewPage() {
 }
 
 function OrderDetails({ id }) {
+  const { can } = usePermissions();
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -109,7 +111,7 @@ function OrderDetails({ id }) {
   const isDisabled = order.status === "Deshabilitada";
 
   return (
-    <div className="contenedor-1 mx-auto min-h-screen max-w-410 px-4 py-5 font-title text-medium text-text-coffee min-[801px]:px-8 min-[801px]:py-7">
+    <div className="contenedor-1 @container mx-auto min-h-screen w-full min-w-0 max-w-410 px-2 py-4 font-title text-medium text-text-coffee sm:px-4 lg:px-8 lg:py-7">
       <Breadcrumbs
         items={[
           { label: "Inicio", to: "/dashboard/home" },
@@ -119,10 +121,10 @@ function OrderDetails({ id }) {
       />
 
       {/* HEADER */}
-      <header className="contenedor-2 mt-5 mb-6 flex flex-col items-start justify-between gap-5 min-[801px]:flex-row min-[801px]:items-center">
+      <header className="contenedor-2 mt-5 mb-6 flex flex-col items-start justify-between gap-3 @xl:flex-row @xl:items-center">
         <div className="flex min-w-0 items-center gap-3">
           <div>
-            <h1 className="text-title leading-tight font-medium-custom tracking-tight text-text-primary min-[501px]:text-[28px] min-[801px]:text-[35px]">
+            <h1 className="text-title leading-tight font-medium-custom tracking-tight text-text-primary @xl:text-main">
               Visualizar Orden
             </h1>
             <p className="mt-1 text-medium text-text-coffee">
@@ -131,26 +133,26 @@ function OrderDetails({ id }) {
           </div>
         </div>
 
-        <Link to="/dashboard/orderList">
-          <Button className="inline-flex min-h-10 w-full items-center justify-center rounded-[10px] border border-brand px-5 py-2.5 text-medium font-medium-custom text-text-coffee transition-colors hover:bg-border-clear2/60 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-brand">
+        <Link to="/dashboard/orderList" className="w-full @xs:w-auto">
+          <Button className="inline-flex min-h-10 w-full items-center justify-center rounded-[10px] border border-brand px-5 py-2.5 text-medium font-medium-custom text-text-coffee transition-colors hover:bg-border-clear2/60 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-focus-ring">
             Volver a la lista
           </Button>
         </Link>
       </header>
 
       {/* TARJETA PRINCIPAL */}
-      <section className="contenedor-3 bg-background-positive/72 border border-solid border-background-clear rounded-xl shadow-[0_4px_18px] shadow-text-coffee/3 p-5 mb-6">
-        <div className="contenedor-4 grid items-center gap-5 min-[501px]:grid-cols-[auto_minmax(0,1fr)] min-[1151px]:grid-cols-[auto_minmax(0,1.65fr)_minmax(145px,0.7fr)_minmax(170px,1fr)]">
+      <section className="contenedor-3 @container mb-6 min-w-0 rounded-xl border border-background-clear bg-background-positive/72 p-3 shadow-[0_4px_18px] shadow-text-coffee/3 sm:p-5">
+        <div className="contenedor-4 grid items-center gap-3 @xs:grid-cols-[auto_minmax(0,1fr)] @3xl:gap-5 @5xl:grid-cols-[auto_minmax(0,1.65fr)_minmax(0,0.7fr)_minmax(0,1fr)]">
           {/* ICONO PRINCIPAL */}
           <div className="contenedor-5 shrink-0">
-            <div className="flex size-27.5 items-center justify-center rounded-full bg-border-clear2 text-brand-hover min-[501px]:size-36">
+            <div className="flex size-18 items-center justify-center rounded-full bg-border-clear2 text-brand-hover @xs:size-24 @3xl:size-36">
               <ClipboardList size={45} />
             </div>
           </div>
 
           {/* INFORMACIÓN */}
           <div className="contenedor-6 min-w-0">
-            <h2 className="contenedor-6.1 mb-2 text-title leading-tight font-medium-custom tracking-tight text-text-primary wrap-anywhere min-[801px]:text-[29px]">
+            <h2 className="contenedor-6.1 mb-2 text-title leading-tight font-medium-custom tracking-tight text-text-primary wrap-anywhere @xl:text-main">
               Orden #{order.id}
             </h2>
 
@@ -173,7 +175,7 @@ function OrderDetails({ id }) {
           </div>
 
           {/* ID */}
-          <div className="self-stretch border-background-clear min-[1151px]:border-l min-[1151px]:pl-6">
+          <div className="self-stretch border-background-clear @5xl:border-l @5xl:pl-6">
             <p className="text-small text-text-muted mb-2">
               ID de orden
             </p>
@@ -188,19 +190,19 @@ function OrderDetails({ id }) {
           </div>
 
           {/* ESTADO */}
-          <div className="self-stretch border-background-clear min-[1151px]:border-l min-[1151px]:pl-6">
+          <div className="self-stretch border-background-clear @5xl:border-l @5xl:pl-6">
             <p className="text-small text-text-muted mb-2">
               Estado de la orden
             </p>
 
             <span
-              className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-medium font-medium-custom ${
+              className={`inline-flex max-w-full items-center gap-2 rounded-full px-3 py-2 text-medium font-medium-custom wrap-anywhere @sm:px-4 ${
                 !isDisabled
                   ? "bg-surface-muted/55 text-text-secondary"
                   : "bg-brand-soft/30 text-text-coffee"
               }`}
             >
-              <span className="order-last size-2.5 rounded-full bg-current"></span>
+              <span className="order-last size-2.5 shrink-0 rounded-full bg-current"></span>
               {order.status || "Activo"}
             </span>
           </div>
@@ -210,7 +212,7 @@ function OrderDetails({ id }) {
       {/* PESTAÑAS */}
       <div className="my-4 overflow-x-auto rounded-xl border border-background-clear bg-background-positive/68 px-1">
         <div className="flex items-center">
-          <div className="flex shrink-0 items-center gap-2 whitespace-nowrap border-b-3 border-brand px-4 py-3.5 font-medium-custom text-text-brand min-[801px]:gap-4 min-[801px]:px-6">
+          <div className="flex min-w-0 items-center gap-2 border-b-3 border-brand px-2 py-3 font-medium-custom text-text-brand wrap-anywhere @sm:px-4 @xl:gap-4 @xl:px-6">
             <ClipboardList size={20} />
             Información General
           </div>
@@ -219,11 +221,11 @@ function OrderDetails({ id }) {
       </div>
 
       {/* CONTENIDO */}
-      <div className="grid grid-cols-1 gap-4 min-[801px]:grid-cols-[minmax(0,1.86fr)_minmax(280px,1fr)]">
+      <div className="grid grid-cols-1 gap-3 @4xl:grid-cols-[minmax(0,1.86fr)_minmax(0,1fr)] @4xl:gap-4">
         {/* COLUMNA PRINCIPAL */}
         <div className="min-w-0 space-y-4">
           {/* DATOS DE LA ORDEN */}
-          <div className="rounded-xl border border-background-clear bg-background-positive/72 p-5 shadow-[0_4px_18px] shadow-text-coffee/3">
+          <div className="@container min-w-0 rounded-xl border border-background-clear bg-background-positive/72 p-3 shadow-[0_4px_18px] shadow-text-coffee/3 sm:p-5">
             <div className="mb-5 flex items-center gap-4">
               <ClipboardList size={20} className="shrink-0 text-text-brand" />
 
@@ -238,7 +240,7 @@ function OrderDetails({ id }) {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-x-9 gap-y-6 min-[501px]:grid-cols-2">
+            <div className="grid grid-cols-1 gap-x-4 gap-y-3 @sm:grid-cols-2 @md:gap-x-9 @md:gap-y-6">
               {/* NÚMERO DE MESA */}
               <div className="flex min-w-0 items-start gap-3 [&>div]:min-w-0">
                 <Hash
@@ -314,7 +316,7 @@ function OrderDetails({ id }) {
           </div>
 
           {/* PLATILLOS SELECCIONADOS */}
-          <div className="rounded-xl border border-background-clear bg-background-positive/72 p-5 shadow-[0_4px_18px] shadow-text-coffee/3">
+          <div className="@container min-w-0 rounded-xl border border-background-clear bg-background-positive/72 p-3 shadow-[0_4px_18px] shadow-text-coffee/3 sm:p-5">
             <div className="mb-5 flex items-center gap-4">
               <Utensils size={20} className="shrink-0 text-text-brand" />
 
@@ -334,9 +336,9 @@ function OrderDetails({ id }) {
                 {order.dishes.map((dish, index) => (
                   <div
                     key={index}
-                    className="rounded-xl border border-background-clear bg-background-clear/45 p-4"
+                    className="@container min-w-0 rounded-xl border border-background-clear bg-background-clear/45 p-2.5 @sm:p-4"
                   >
-                    <div className="grid grid-cols-1 gap-4 min-[501px]:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-2 @2xs:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)] @sm:gap-4">
                       {/* PLATILLO */}
                       <div className="flex min-w-0 items-start gap-3 [&>div]:min-w-0">
                         <Utensils
@@ -405,7 +407,7 @@ function OrderDetails({ id }) {
         {/* COLUMNA DERECHA */}
         <div className="min-w-0 space-y-4">
           {/* RESUMEN */}
-          <div className="rounded-xl border border-background-clear bg-background-positive/72 p-5 shadow-[0_4px_18px] shadow-text-coffee/3">
+          <div className="@container min-w-0 rounded-xl border border-background-clear bg-background-positive/72 p-3 shadow-[0_4px_18px] shadow-text-coffee/3 sm:p-5">
             <div className="flex items-center gap-3 mb-5">
               <h2 className="text-body font-medium-custom text-text-primary">
                 Resumen
@@ -447,32 +449,40 @@ function OrderDetails({ id }) {
           </div>
 
           {/* ACCIONES */}
-          <div className="rounded-xl border border-background-clear bg-background-positive/72 p-5 shadow-[0_4px_18px] shadow-text-coffee/3">
-            <div className="flex flex-col gap-2.5">
-              <Link to={`/dashboard/orders/${order.id}/edit`}>
-                <Button className="flex min-h-10 w-full items-center rounded-lg border border-background-clear bg-border-clear2/30 px-4 py-2.5 text-left text-medium text-text-coffee transition-colors hover:bg-border-clear2/70 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-brand">
-                  <span className="flex w-full items-center gap-4 [&>svg]:shrink-0 [&>svg]:text-text-brand">
-                    <Edit size={20} />
-                    Editar orden
-                  </span>
-                </Button>
-              </Link>
+          {(can("orders", "edit") || can("orders", "delete")) && (
+            <div className="@container min-w-0 rounded-xl border border-background-clear bg-background-positive/72 p-3 shadow-[0_4px_18px] shadow-text-coffee/3 sm:p-5">
+              <div className="grid gap-2.5 @lg:grid-cols-2 [&>button]:min-w-0 [&>button]:whitespace-normal">
+                {can("orders", "edit") && (
+                  <>
+                    <Link to={`/dashboard/orders/${order.id}/edit`}>
+                      <Button className="flex min-h-10 w-full items-center rounded-lg border border-background-clear bg-border-clear2/30 px-4 py-2.5 text-left text-medium text-text-coffee transition-colors hover:bg-border-clear2/70 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-focus-ring">
+                        <span className="flex w-full items-center gap-2 wrap-anywhere [&>svg]:shrink-0 @sm:gap-4 [&>svg]:text-text-brand">
+                          <Edit size={20} />
+                          Editar orden
+                        </span>
+                      </Button>
+                    </Link>
 
-              <Button onClick={handleToggleStatus}>
-                <span className="flex items-center justify-center gap-2">
-                  <ToggleRight size={20} />
-                  Cambiar estado
-                </span>
-              </Button>
+                    <Button onClick={handleToggleStatus}>
+                      <span className="flex items-center justify-center gap-2 wrap-anywhere [&>svg]:shrink-0">
+                        <ToggleRight size={20} />
+                        Cambiar estado
+                      </span>
+                    </Button>
+                  </>
+                )}
 
-              <Button onClick={handleDisableOrder}>
-                <span className="flex items-center justify-center gap-2">
-                  <Ban size={20} />
-                  Deshabilitar orden
-                </span>
-              </Button>
+                {can("orders", "delete") && (
+                  <Button onClick={handleDisableOrder}>
+                    <span className="flex items-center justify-center gap-2 wrap-anywhere [&>svg]:shrink-0">
+                      <Ban size={20} />
+                      Deshabilitar orden
+                    </span>
+                  </Button>
+                )}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </div>

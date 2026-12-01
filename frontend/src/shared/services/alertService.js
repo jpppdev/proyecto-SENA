@@ -17,8 +17,8 @@ export function showSuccessAlert({
 
     customClass: {
       popup: "rounded-2xl",
-      title: "text-green-600",
-      confirmButton: "bg-green-600 hover:bg-green-700 px-4 py-2 rounded-lg",
+      title: "text-positive-text",
+      confirmButton: "bg-positive-action hover:bg-positive-action-hover text-on-action px-4 py-2 rounded-lg",
     },
 
     buttonsStyling: false,
@@ -41,8 +41,8 @@ export function showErrorAlert({
 
     customClass: {
       popup: "rounded-2xl",
-      title: "text-red-600",
-      confirmButton: "bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg",
+      title: "text-danger-text",
+      confirmButton: "bg-danger-action hover:bg-danger-action-hover text-on-action px-4 py-2 rounded-lg",
     },
 
     buttonsStyling: false,
@@ -64,9 +64,9 @@ export function showDisableAlert({
     reverseButtons: true,
     customClass: {
       popup: "rounded-2xl",
-      title: "text-red-600 font-bold",
-      confirmButton: "bg-red-600 hover:bg-red-700 text-white font-medium px-4 py-2 rounded-lg ml-2 transition-colors",
-      cancelButton: "bg-gray-200 hover:bg-gray-300 text-gray-800 font-medium px-4 py-2 rounded-lg transition-colors",
+      title: "text-danger-text font-bold",
+      confirmButton: "bg-danger-action hover:bg-danger-action-hover text-on-action font-medium px-4 py-2 rounded-lg ml-2 transition-colors",
+      cancelButton: "bg-cancel-action hover:bg-cancel-action-hover text-cancel-action-text font-medium px-4 py-2 rounded-lg transition-colors",
     },
     buttonsStyling: false,
   });
@@ -88,9 +88,9 @@ export function showCancelDisableAlert({
 
     customClass: {
       popup: "rounded-2xl",
-      title: "text-blue-600 font-bold",
+      title: "text-info font-bold",
       confirmButton:
-        "bg-blue-600 hover:bg-blue-700 text-white font-medium px-4 py-2 rounded-lg",
+        "bg-info-action hover:bg-info-action-hover text-on-action font-medium px-4 py-2 rounded-lg",
     },
 
     buttonsStyling: false,
@@ -113,9 +113,9 @@ export function showConfirmDisableAlert({
 
     customClass: {
       popup: "rounded-2xl",
-      title: "text-green-600 font-bold",
+      title: "text-positive-text font-bold",
       confirmButton:
-        "bg-green-600 hover:bg-green-700 text-white font-medium px-4 py-2 rounded-lg",
+        "bg-positive-action hover:bg-positive-action-hover text-on-action font-medium px-4 py-2 rounded-lg",
     },
 
     buttonsStyling: false,
@@ -143,11 +143,11 @@ export function showInactivityWarningAlert({
     allowEscapeKey: false,
     customClass: {
       popup: "rounded-2xl",
-      title: "text-amber-600 font-bold",
+      title: "text-caution font-bold",
       confirmButton:
-        "bg-blue-600 hover:bg-blue-700 text-white font-medium px-4 py-2 rounded-lg ml-2 transition-colors",
+        "bg-info-action hover:bg-info-action-hover text-on-action font-medium px-4 py-2 rounded-lg ml-2 transition-colors",
       cancelButton:
-        "bg-gray-200 hover:bg-gray-300 text-gray-800 font-medium px-4 py-2 rounded-lg transition-colors",
+        "bg-cancel-action hover:bg-cancel-action-hover text-cancel-action-text font-medium px-4 py-2 rounded-lg transition-colors",
     },
     buttonsStyling: false,
   });
@@ -168,9 +168,9 @@ export function showSessionExpiredAlert({
     timerProgressBar: true,
     customClass: {
       popup: "rounded-2xl",
-      title: "text-red-600 font-bold",
+      title: "text-danger-text font-bold",
       confirmButton:
-        "bg-red-600 hover:bg-red-700 text-white font-medium px-4 py-2 rounded-lg transition-colors",
+        "bg-danger-action hover:bg-danger-action-hover text-on-action font-medium px-4 py-2 rounded-lg transition-colors",
     },
     buttonsStyling: false,
   });
@@ -195,9 +195,9 @@ export function showCancelAlert({
 
     customClass: {
       popup: "rounded-2xl",
-      title: "!text-red-600",
-      confirmButton: "bg-red-600 text-white hover:bg-red-700 px-4 py-2 rounded-lg",
-      timerProgressBar: "!bg-red-600 hover:bg-red-700 rounded-lg",
+      title: "!text-danger-text",
+      confirmButton: "bg-danger-action text-on-action hover:bg-danger-action-hover px-4 py-2 rounded-lg",
+      timerProgressBar: "!bg-danger-action hover:bg-danger-action-hover rounded-lg",
     },
 
     buttonsStyling: false,

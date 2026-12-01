@@ -192,33 +192,39 @@ export default function OrderReportConfigModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/50 backdrop-blur-sm px-4">
+    <div className="fixed inset-0 z-[999] grid place-items-center overflow-y-auto overscroll-contain bg-background-inverse/60 p-2 backdrop-blur-sm sm:p-4">
       <form
         onSubmit={handleGenerate}
-        className="relative w-full max-w-[560px] bg-background-div rounded-3xl shadow-2xl p-6"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="order-report-title"
+        className="w-full min-w-0 max-w-lg max-h-[calc(100dvh-1rem)] overflow-y-auto overscroll-contain rounded-2xl bg-background-div p-3 shadow-2xl sm:max-h-[calc(100dvh-2rem)] sm:rounded-3xl sm:p-6"
       >
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute top-4 right-4 h-12 w-12 flex items-center justify-center text-text-secondary hover:text-text-brand transition-colors rounded-full"
-        >
-          <X size={24} />
-        </button>
-
-        <h2 className="text-title font-heading text-text-negative mb-6">
-          Generar reporte de órdenes
-        </h2>
+        <div className="mb-3 flex items-start justify-between gap-2 sm:mb-6">
+          <h2 id="order-report-title" className="min-w-0 text-subtitle leading-tight font-heading text-text-negative sm:text-title">
+            Generar reporte de órdenes
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Cerrar reporte"
+            className="grid size-10 shrink-0 place-items-center rounded-full text-text-secondary transition-colors hover:text-text-brand focus-visible:outline-2 focus-visible:outline-focus-ring"
+          >
+            <X size={24} aria-hidden="true" />
+          </button>
+        </div>
 
         {/* Formato del reporte */}
-        <div className="mb-6">
-          <label className="block text-medium font-weight-medium-custom text-text-secondary mb-2">
+        <div className="mb-3 sm:mb-6">
+          <label htmlFor="order-report-format" className="mb-2 block text-medium font-medium-custom text-text-secondary">
             Formato del reporte
           </label>
 
           <select
+            id="order-report-format"
             value={format}
             onChange={(e) => setFormat(e.target.value)}
-            className="w-full h-14 rounded-xl border border-border-strong bg-transparent px-4 text-body text-text-secondary focus:border-focus-border focus:outline-none focus:ring-1 focus:ring-focus-ring cursor-pointer"
+            className="h-11 w-full min-w-0 cursor-pointer rounded-xl border border-border-strong bg-transparent px-2.5 text-medium text-text-secondary focus:outline-2 focus:outline-focus-ring sm:h-14 sm:px-4 sm:text-body"
           >
             <option value="PDF">Documento PDF (.pdf)</option>
             <option value="EXCEL">Hoja de cálculo Excel (.xlsx)</option>
@@ -226,12 +232,12 @@ export default function OrderReportConfigModal({
         </div>
 
         {/* Campos a exportar */}
-        <div className="mb-6">
-          <label className="block text-medium font-weight-medium-custom text-text-secondary mb-2">
+        <fieldset className="mb-3 min-w-0 sm:mb-6">
+          <legend className="text-medium font-medium-custom text-text-secondary">
             Campos a exportar
-          </label>
+          </legend>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-2">
+          <div className="mt-2 grid grid-cols-2 gap-x-2 gap-y-1 sm:gap-3">
             {Object.entries({
               id: "Id",
               customerName: "Cliente",
@@ -243,12 +249,19 @@ export default function OrderReportConfigModal({
             }).map(([key, label]) => (
               <label
                 key={key}
-                className="flex items-center min-h-[48px] gap-4 cursor-pointer group rounded-lg hover:bg-surface-muted/30 px-2 -ml-2 transition-colors"
+                className="group flex min-h-10 min-w-0 cursor-pointer items-center gap-2 rounded-lg px-1 transition-colors hover:bg-surface-muted/30 sm:min-h-12 sm:gap-3 sm:px-2"
               >
+                <input
+                  type="checkbox"
+                  className="peer sr-only"
+                  checked={fields[key]}
+                  onChange={() => toggleField(key)}
+                />
                 <div
-                  className={`flex h-5 w-5 items-center justify-center rounded border-2 transition-colors ${
+                  aria-hidden="true"
+                  className={`grid size-5 shrink-0 place-items-center rounded border-2 transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus-ring ${
                     fields[key]
-                      ? "border-brand bg-brand text-text-primary"
+                      ? "border-brand bg-brand text-brand-button-text"
                       : "border-border-strong bg-transparent group-hover:border-brand"
                   }`}
                 >
@@ -257,31 +270,25 @@ export default function OrderReportConfigModal({
                   )}
                 </div>
 
-                <input
-                  type="checkbox"
-                  className="hidden"
-                  checked={fields[key]}
-                  onChange={() => toggleField(key)}
-                />
-
-                <span className="text-body text-text-secondary">
+                <span className="min-w-0 text-medium text-text-secondary wrap-anywhere sm:text-body">
                   {label}
                 </span>
               </label>
             ))}
           </div>
-        </div>
+        </fieldset>
 
         {/* Alcance del reporte */}
-        <div className="mb-8">
-          <label className="block text-medium font-weight-medium-custom text-text-secondary mb-2">
+        <div className="mb-3 sm:mb-6">
+          <label htmlFor="order-report-scope" className="mb-2 block text-medium font-medium-custom text-text-secondary">
             Alcance del reporte
           </label>
 
           <select
+            id="order-report-scope"
             value={scope}
             onChange={(e) => setScope(e.target.value)}
-            className="w-full h-14 rounded-xl border border-border-strong bg-transparent px-4 text-body text-text-secondary focus:border-focus-border focus:outline-none focus:ring-1 focus:ring-focus-ring cursor-pointer"
+            className="h-11 w-full min-w-0 cursor-pointer rounded-xl border border-border-strong bg-transparent px-2.5 text-medium text-text-secondary focus:outline-2 focus:outline-focus-ring sm:h-14 sm:px-4 sm:text-body"
           >
             <option value="Todas las órdenes">
               Todas las órdenes
@@ -302,9 +309,9 @@ export default function OrderReportConfigModal({
         </div>
 
         {/* Botones */}
-        <div className="w-full flex items-center justify-end gap-2 pt-2">
+        <div className="flex w-full flex-col-reverse gap-2 py-1 [&>button]:w-full sm:flex-row sm:justify-end sm:[&>button]:w-auto">
           <Button
-            variant="secondary"
+            variant="tertiary"
             type="button"
             size="md"
             onClick={onClose}

@@ -47,9 +47,7 @@ export const userSchema = z.object({
         .regex(/[0-9]/, "Debe contener al menos un número")
         .regex(/[^A-Za-z0-9]/, "Debe contener al menos un carácter especial"),
 
-    // NINGÚN PREPROCESS AQUÍ: 
-    // Obligamos a que pase por la validación de archivos de tu compañero/profesor
-    userImage: fileSchema.shape.files,
+    userImage: fileSchema.shape.files.prefault([]),
 
     userAvatarUrl: z
         .string()
