@@ -151,6 +151,12 @@ function Login() {
             >
               ¿Olvidaste tu contraseña?
             </Link>
+            <Link
+              className="inline-flex min-h-11 items-center text-small text-text-secondary hover:text-text-brand hover:underline focus-visible:outline-2 focus-visible:outline-focus-ring"
+              to="/privacy-policy"
+            >
+              Política de privacidad y tratamiento de datos
+            </Link>
           </div>
         </form>
 
