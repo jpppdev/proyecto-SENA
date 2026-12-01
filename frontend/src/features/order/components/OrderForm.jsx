@@ -238,13 +238,13 @@ export default function OrderForm({ order }) {
   }, [editing, isSuccess, navigate]);
 
   return (
-    <div className="relative mx-auto w-full max-w-[1680px] px-3 py-5 text-text-primary sm:p-6 [.dark_&]:text-text-inverse">
+    <div className="@container relative mx-auto w-full max-w-[1680px] px-2 py-4 text-text-primary sm:p-4 lg:p-6">
       {isSuccess && (
-        <div role="status" className="fixed inset-0 z-50 grid place-items-center bg-background-inverse/50 backdrop-blur-sm">
-          <div className="flex flex-col items-center gap-4 rounded-3xl bg-background-div p-8 text-text-primary shadow-xl">
+        <div role="status" className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-background-inverse/50 p-3 backdrop-blur-sm">
+          <div className="flex max-w-full flex-col items-center gap-3 rounded-3xl bg-background-div p-4 text-center text-text-primary shadow-xl sm:gap-4 sm:p-8">
             <span className="relative grid size-16 place-items-center rounded-2xl bg-background-clear text-text-brand">
               <Receipt size={34} aria-hidden="true" />
-              <Check size={22} aria-hidden="true" className="absolute -right-2 -bottom-1 rounded-full bg-success p-1 text-text-inverse" />
+              <Check size={22} aria-hidden="true" className="absolute -right-2 -bottom-1 rounded-full bg-success-emblem p-1 text-text-inverse" />
             </span>
             <p className="text-title font-heading">{editing ? "¡Orden actualizada!" : "¡Orden procesada!"}</p>
           </div>
@@ -254,7 +254,7 @@ export default function OrderForm({ order }) {
       <header className="mb-5 flex flex-wrap items-center justify-between gap-4 sm:mb-6">
         <div className="min-w-0">
           <h1 className="text-title leading-tight font-heading sm:text-main">{editing ? `Editar Orden #${order.id}` : "Crear Nueva Orden"}</h1>
-          <p className="mt-1 text-medium text-text-secondary sm:text-body [.dark_&]:text-text-inverse">
+          <p className="mt-1 text-medium text-text-secondary sm:text-body">
             {editing ? "Actualiza los datos del servicio, la mesa y los productos del pedido." : "Registra un pedido, selecciona la mesa y agrega los productos."}
           </p>
         </div>
@@ -268,18 +268,18 @@ export default function OrderForm({ order }) {
             <ArrowLeft
               size={18}
               aria-hidden="true"
-              className="shrink-0 text-text-coffee [.dark_&]:text-brand-soft"
+              className="shrink-0 text-text-coffee"
             />
             Volver a Órdenes
           </span>
         </Button>
       </header>
 
-      <form onSubmit={handleSubmit} className="space-y-4 [.dark_&]:[&_.form-field-create-label]:text-text-inverse [.dark_&]:[&_.form-field-create>p]:text-brand-soft" aria-busy={isSubmitting}>
-        <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,46fr)_minmax(0,54fr)]">
+      <form onSubmit={handleSubmit} className="space-y-4" aria-busy={isSubmitting}>
+        <div className="grid items-start gap-3 @5xl:grid-cols-[minmax(0,46fr)_minmax(0,54fr)] @5xl:gap-4">
           <div className="min-w-0 space-y-4">
             <OrderSection id="order-service-heading" icon="1" title="Datos del Servicio">
-              <div className="grid items-start gap-4 sm:grid-cols-2">
+              <div className="grid items-start gap-3 @sm:grid-cols-2 @sm:gap-4">
                 <Select variant="create" label="Tipo de Servicio *" htmlFor="orderType" name="orderType" value={formData.orderType} onChange={handleChange} error={errors.orderType} options={ORDER_TYPES} disabled={locked} />
                 <div className="[&>div]:w-full [&_label+div]:h-auto">
                   <Input
@@ -294,7 +294,7 @@ export default function OrderForm({ order }) {
                     disabled={locked}
                     className="form-field-create-control relative"
                   />
-                  {errors.customerName && <p id="order-customer-error" className="mt-1 text-small text-error [.dark_&]:text-brand-soft">{errors.customerName}</p>}
+                  {errors.customerName && <p id="order-customer-error" className="mt-1 text-small text-error">{errors.customerName}</p>}
                 </div>
               </div>
             </OrderSection>
@@ -324,7 +324,7 @@ export default function OrderForm({ order }) {
                 disabled={locked}
                 className="form-field-create-control min-h-20 resize-y py-2"
               />
-              {errors.observations && <p id="order-observations-error" role="alert" className="mt-1 text-small text-error [.dark_&]:text-brand-soft">{errors.observations}</p>}
+              {errors.observations && <p id="order-observations-error" role="alert" className="mt-1 text-small text-error">{errors.observations}</p>}
             </OrderSection>
           </div>
 
@@ -348,7 +348,7 @@ export default function OrderForm({ order }) {
           </div>
         </div>
 
-        <div className="flex flex-wrap justify-end gap-2 rounded-3xl border border-border-clear/40 bg-background-div/80 p-4 shadow-sm sm:p-5 [.dark_&]:border-border-strong [.dark_&]:bg-background-inverse">
+        <div className="flex flex-col-reverse gap-2 rounded-2xl border border-border-clear/40 bg-background-div/80 p-3 shadow-sm @xs:flex-row @xs:flex-wrap @xs:justify-end @md:p-5">
 
             <Button onClick={() => navigate(-1)} disabled={locked}
               type="button"

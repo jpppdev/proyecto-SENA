@@ -155,8 +155,8 @@ export default function InventoryEditForm() {
       {isSuccess && (
         <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-background-inverse/40 backdrop-blur-md transition-all duration-300 rounded-[2.5rem]">
           <div className="w-32 h-32 bg-surface-muted rounded-[2rem] rotate-3 flex items-center justify-center mb-6 shadow-xl relative">
-            <PencilLine className="w-14 h-14 text-brand -rotate-3" />
-            <div className="absolute -bottom-2 -right-2 bg-success rounded-full p-2 border-4 border-surface-muted -rotate-3">
+            <PencilLine className="w-14 h-14 text-brand-accent -rotate-3" />
+            <div className="absolute -bottom-2 -right-2 bg-success-emblem rounded-full p-2 border-4 border-surface-muted -rotate-3">
               <Check className="w-6 h-6 text-text-inverse" strokeWidth={3} />
             </div>
           </div>

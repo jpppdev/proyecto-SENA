@@ -21,7 +21,7 @@ import { Button, Input } from "@/shared";
 // Recibe:
 // - data: datos que se mostrarán
 // - columns: configuración de columnas
-export default function DataTable({ data, columns }) {
+export default function DataTable({ data, columns, responsive = false, searchPlaceholder = "Buscar usuarios..." }) {
 
 
   // ================== ESTADO DE PAGINACIÓN ==================
@@ -82,24 +82,25 @@ export default function DataTable({ data, columns }) {
 
 return (
   // cuadro total de toda la tabla,
-  <div className=" ">
+  <div className={responsive ? "min-w-0 @container" : undefined}>
     {/* ================== TOOLBAR ================== */}
     {/* Barra superior con buscador y selector de filas */}
-    <div className="contenedor-1 flex items-center justify-between gap-4 mb-5 rounded-[18px] bg-background-positive/88 p-3.75 shadow-sm">
+    <div className={`contenedor-1 mb-5 flex justify-between rounded-[18px] bg-background-positive/88 shadow-sm ${responsive ? "flex-col items-stretch gap-2 p-2 @lg:flex-row @lg:items-center @lg:gap-4 @lg:p-3.75" : "items-center gap-4 p-3.75"}`}>
       {/* ================== BUSCADOR ================== */}
       {/* Filtra todas las columnas de la tabla */}
       <Input
         type="text"
         variant="primary" // Usa la variante que tienes configurada en Input.jsx
         size="md"         // Puedes usar "sm", "md" o "lg" según configuraste
-        placeholder="Buscar usuarios..."
+        placeholder={searchPlaceholder}
+        aria-label={responsive ? searchPlaceholder : undefined}
         value={globalFilter ?? ""}
         onChange={(e) => setGlobalFilter(e.target.value)} 
         />
 
       {/* ================== SELECTOR DE FILAS ================== */}
       {/* Permite cambiar cuántas filas se muestran por página */}
-      <div className="relative shrink-0">
+      <div className={`relative shrink-0 ${responsive ? "self-start @lg:self-auto" : ""}`}>
         <select
           aria-label="Filas por página"
           value={table.getState().pagination.pageSize}
@@ -130,7 +131,10 @@ return (
       pb-1
       shadow-sm
       w-full
-      overflow-x-auto">
+      overflow-x-auto"
+      role={responsive ? "region" : undefined}
+      aria-label={responsive ? "Tabla con desplazamiento horizontal" : undefined}
+      tabIndex={responsive ? 0 : undefined}>
       
       {/* ================== description ================== 
 
@@ -232,7 +236,7 @@ return (
 
 
       {/* ================== FOOTER ================== */}
-      <div className="flex items-center justify-between">
+      <div className={`flex items-center justify-between ${responsive ? "flex-wrap gap-2 py-3" : ""}`}>
 
 
         {/* ================== INFORMACIÓN ================== */}
@@ -244,7 +248,7 @@ return (
 
 
         {/* ================== CONTROLES DE PAGINACIÓN ================== */}
-        <div className="flex items-center gap-2 p-4 [&>button:disabled]:opacity-50">
+        <div className={`flex items-center gap-2 [&>button:disabled]:opacity-50 ${responsive ? "w-full flex-wrap [&>button]:min-h-10 @xl:w-auto @xl:p-4" : "p-4"}`}>
 
 
           {/* Ir a la primera página */}
@@ -270,7 +274,7 @@ return (
 
 
           {/* Información de página actual */}
-          <span className="text-sm px-2">
+          <span className={`text-sm ${responsive ? "order-last w-full @md:order-none @md:w-auto @md:px-2" : "px-2"}`}>
             Página {table.getState().pagination.pageIndex + 1} de{" "}
             {table.getPageCount()}
           </span>
@@ -314,6 +318,7 @@ return (
 
         <input
           type="number"
+          aria-label={responsive ? "Ir a página" : undefined}
 
 
           // Página actual (se muestra +1 porque el índice empieza en 0)

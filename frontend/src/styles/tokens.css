@@ -43,6 +43,29 @@
     --color-tertiary-50: #FFEDCE;
     
     
+    /* Colores de acento y superficies c?lidas */
+    --color-cream-50: #fffbf8;
+    --color-cream-100: #fff7f0;
+    --color-cream-200: #fff2e8;
+    --color-peach-50: #fff8f1;
+    --color-peach-100: #fff3e6;
+    --color-peach-200: #f9e8cf;
+    --color-peach-300: #ffe3bd;
+    --color-peach-400: #efc19f;
+    --color-copper-500: #c87521;
+    --color-copper-700: #a4470a;
+    --color-copper-900: #713008;
+    --color-sand-50: #fffaf5;
+    --color-sand-200: #f4d9c5;
+    --color-sand-300: #efcdb7;
+    --color-brown-900: #681d0b;
+    --color-warm-gray-500: #85817e;
+    --color-tangerine-500: #ff6508;
+    --color-tangerine-600: #f56508;
+    --color-coral-50: #ffeded;
+    --color-coral-100: #ffdddd;
+    --color-coral-500: #ff3038;
+
     /* Basic color */
     --white: #fdfcfc;
     --black: #000;

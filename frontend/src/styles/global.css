@@ -20,7 +20,6 @@
         border-color: var(--semantic-form-field-border);
         background-color: var(--semantic-form-field-background);
         color: var(--semantic-form-field-text);
-        color-scheme: light;
     }
 
     .form-field-create-control:focus-visible {
@@ -38,7 +37,79 @@
 
 }
 
-@theme{
+@theme inline {
+    --color-brand-accent: var(--semantic-brand-accent);
+    --color-nav-text: var(--semantic-nav-text);
+    --color-nav-border: var(--semantic-nav-border);
+    --color-nav-hover: var(--semantic-nav-hover);
+    --color-avatar-border: var(--semantic-avatar-border);
+    --color-menu-background: var(--semantic-menu-background);
+    --color-menu-border: var(--semantic-menu-border);
+    --color-menu-hover: var(--semantic-menu-hover);
+    --color-footer-text: var(--semantic-footer-text);
+    --color-footer-muted: var(--semantic-footer-muted);
+    --color-footer-border: var(--semantic-footer-border);
+    --color-footer-divider: var(--semantic-footer-divider);
+    --color-footer-panel: var(--semantic-footer-panel);
+    --color-footer-accent: var(--semantic-footer-accent);
+    --color-footer-hover: var(--semantic-footer-hover);
+    --color-danger: var(--semantic-danger);
+    --color-danger-text: var(--semantic-danger-text);
+    --color-danger-emphasis: var(--semantic-danger-emphasis);
+    --color-danger-action: var(--semantic-danger-action);
+    --color-danger-action-hover: var(--semantic-danger-action-hover);
+    --color-danger-soft: var(--semantic-danger-soft);
+    --color-danger-subtle: var(--semantic-danger-subtle);
+    --color-danger-border: var(--semantic-danger-border);
+    --color-danger-field-border: var(--semantic-danger-field-border);
+    --color-danger-focus: var(--semantic-danger-focus);
+    --color-danger-icon: var(--semantic-danger-icon);
+    --color-danger-icon-background: var(--semantic-danger-icon-background);
+    --color-danger-icon-hover: var(--semantic-danger-icon-hover);
+    --color-positive: var(--semantic-positive);
+    --color-positive-text: var(--semantic-positive-text);
+    --color-positive-emphasis: var(--semantic-positive-emphasis);
+    --color-positive-soft: var(--semantic-positive-soft);
+    --color-positive-border: var(--semantic-positive-border);
+    --color-positive-action: var(--semantic-positive-action);
+    --color-positive-action-hover: var(--semantic-positive-action-hover);
+    --color-positive-indicator: var(--semantic-positive-indicator);
+    --color-positive-track: var(--semantic-positive-track);
+    --color-ready-soft: var(--semantic-ready-soft);
+    --color-ready-text: var(--semantic-ready-text);
+    --color-caution: var(--semantic-caution);
+    --color-caution-emphasis: var(--semantic-caution-emphasis);
+    --color-caution-soft: var(--semantic-caution-soft);
+    --color-pending-text: var(--semantic-pending-text);
+    --color-pending-soft: var(--semantic-pending-soft);
+    --color-pending-indicator: var(--semantic-pending-indicator);
+    --color-info: var(--semantic-info);
+    --color-info-link: var(--semantic-info-link);
+    --color-info-action: var(--semantic-info-action);
+    --color-info-action-hover: var(--semantic-info-action-hover);
+    --color-info-border: var(--semantic-info-border);
+    --color-info-border-hover: var(--semantic-info-border-hover);
+    --color-reserved-text: var(--semantic-reserved-text);
+    --color-reserved-accent: var(--semantic-reserved-accent);
+    --color-reserved-soft: var(--semantic-reserved-soft);
+    --color-delivered-soft: var(--semantic-delivered-soft);
+    --color-file-surface: var(--semantic-file-surface);
+    --color-file-action: var(--semantic-file-action);
+    --color-file-action-text: var(--semantic-file-action-text);
+    --color-cancel-action: var(--semantic-cancel-action);
+    --color-cancel-action-hover: var(--semantic-cancel-action-hover);
+    --color-cancel-action-text: var(--semantic-cancel-action-text);
+    --color-backdrop: var(--semantic-backdrop);
+    --color-on-photo: var(--semantic-on-photo);
+    --color-on-action: var(--semantic-on-action);
+    --color-success-emblem: var(--semantic-success-emblem);
+    --color-error-emblem: var(--semantic-error-emblem);
+    --color-brand-emphasis: var(--semantic-brand-emphasis);
+    --color-brand-strong: var(--semantic-brand-strong);
+    --color-brand-button-text: var(--semantic-brand-button-text);
+    --color-create-action: var(--semantic-create-action);
+    --color-create-action-text: var(--semantic-create-action-text);
+
 
 /* ==================BRAND========= */
 
@@ -145,6 +216,23 @@
 
 
     @layer base {
+        :root {
+            color-scheme: light;
+            background-color: var(--semantic-background-positive);
+            color: var(--semantic-text-primary);
+            accent-color: var(--semantic-brand);
+        }
+
+        :root.dark {
+            color-scheme: dark;
+            accent-color: var(--semantic-focus-ring);
+        }
+
+        :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+            outline: 2px solid var(--semantic-focus-ring);
+            outline-offset: 2px;
+        }
+
         input[type="search"]::-webkit-search-decoration,
         input[type="search"]::-webkit-search-cancel-button,
         input[type="search"]::-webkit-search-results-button,
@@ -152,3 +240,20 @@
             display: none;
         }
     }
+
+/* SweetAlert2 inserta sus cuadros de di?logo directamente en el body. */
+.swal2-container {
+    --swal2-background: var(--semantic-background-div);
+    --swal2-color: var(--semantic-text-secondary);
+    --swal2-backdrop: color-mix(in oklab, var(--semantic-backdrop) 40%, transparent);
+    --swal2-outline: 0 0 0 3px var(--semantic-focus-ring);
+    --swal2-timer-progress-bar-background: var(--semantic-text-muted);
+}
+
+.swal2-icon.swal2-error { color: var(--semantic-danger); border-color: currentColor; }
+.swal2-icon.swal2-error [class^="swal2-x-mark-line"] { background-color: currentColor; }
+.swal2-icon.swal2-warning { color: var(--semantic-caution); border-color: currentColor; }
+.swal2-icon.swal2-info { color: var(--semantic-info); border-color: currentColor; }
+.swal2-icon.swal2-success { color: var(--semantic-positive); border-color: currentColor; }
+.swal2-icon.swal2-success .swal2-success-ring { border-color: currentColor; }
+.swal2-icon.swal2-success [class^="swal2-success-line"] { background-color: currentColor; }

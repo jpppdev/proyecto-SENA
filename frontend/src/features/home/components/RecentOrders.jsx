@@ -4,8 +4,8 @@ import DashboardPanel from "./DashboardPanel";
 
 const statusStyles = {
   preparing: "bg-brand-soft/40 text-text-brand",
-  pending: "bg-amber-100 text-amber-800",
-  served: "bg-emerald-100 text-emerald-800",
+  pending: "bg-caution-soft text-caution-emphasis",
+  served: "bg-ready-soft text-ready-text",
 };
 
 export default function RecentOrders({ orders, error }) {

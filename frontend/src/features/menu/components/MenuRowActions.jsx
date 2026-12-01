@@ -11,7 +11,7 @@ import { disableMenu } from "../services/menuServices";
 import { usePermissions } from "@/features/permissions";
 
 const catalogAction = "flex min-h-8 flex-1 items-center justify-center rounded-lg border transition-colors focus-visible:outline-2 focus-visible:outline-focus-ring";
-const catalogSecondaryAction = `${catalogAction} border-border-clear2 text-text-brand hover:bg-brand-soft [.dark_&]:text-brand-soft [.dark_&]:hover:bg-background-inverse`;
+const catalogSecondaryAction = `${catalogAction} border-border-clear2 text-text-brand hover:bg-brand-soft`;
 
 export default function MenuRowActions({ product, catalog = false }) {
   const navigate = useNavigate();

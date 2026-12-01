@@ -17,14 +17,12 @@ const variantStyles = {
   // Filled: campo con fondo relleno, borde mínimo o sutil
 //   (Material "Filled TextField").
   filled:
-    "bg-brand-light border-blue-500 hover:border-blue-700 focus-within:bg-background-div",
+    "bg-brand-light border-info-border hover:border-info-border-hover focus-within:bg-background-div",
 
   // Outlined: campo con fondo transparente y borde visible siempre.
   //fondo trasparente, borde, y el hover
   // bg-transparent (El Fondo)
-  // border-green-500 (El borde)
-  // hover:border-green-600 (La Interacción)
-  outlined: "bg-transparent border-border hover:border-green-600",
+  outlined: "bg-transparent border-border hover:border-positive-text",
 };
 
 const SearchField = forwardRef(
@@ -74,15 +72,15 @@ const SearchField = forwardRef(
                 fullWidth && "w-full",
                 disabled && "opacity-60 pointer-events-none",
                 error 
-                  ?  "border-red-500 focus-within:ring-2 focus-within:ring-red-500"
-                  : "focus-within:ring-2 focus-within:ring-text-primary",
+                  ?  "border-danger-focus focus-within:ring-2 focus-within:ring-danger-focus"
+                  : "focus-within:ring-2 focus-within:ring-focus-ring",
                 className,
             )}
         >
             {loading ? (
-                <LoaderCircle className="size-4 shrink-0 animate-spin text-border " />
+                <LoaderCircle className="size-4 shrink-0 animate-spin text-text-secondary" />
             ) : (
-                <SearchIcon className="size-4 shrink-0  text-border" />
+                <SearchIcon className="size-4 shrink-0 text-text-secondary" />
             )}
 
             {/* cambio de color del icono  */}
@@ -97,7 +95,7 @@ const SearchField = forwardRef(
                 aria-label={ariaLabel}
                 autoComplete={autoComplete}
                 onChange={(e) => onChange(e.target.value)}
-                className="search__input flex-1  px-2 outline-none placeholder-border "
+                className="search__input flex-1  px-2 outline-none placeholder-text-muted "
                 // esta linea es para cambiar el color  placeholder 
                 // flex: ocupa el espacio sobrante
                 // bg:fondo traspa

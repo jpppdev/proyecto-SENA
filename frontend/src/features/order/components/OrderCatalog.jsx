@@ -20,7 +20,7 @@ export default function OrderCatalog({ menu, error, disabled, formatPrice, onAdd
 
   return (
     <OrderSection id="order-catalog-heading" icon="2" title="Agregar Productos">
-      <div className="grid gap-2.5 sm:grid-cols-[2fr_1fr]">
+      <div className="grid gap-2.5 @md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="relative min-w-0">
           <Search size={19} aria-hidden="true" className="pointer-events-none absolute left-3 top-2.5 text-text-secondary" />
           <input
@@ -51,9 +51,9 @@ export default function OrderCatalog({ menu, error, disabled, formatPrice, onAdd
               key={name}
               aria-pressed={activeCategory === name}
               onClick={() => setCategory(name)}
-              className={`inline-flex min-h-9 items-center gap-2 rounded-full border px-3 py-1 text-medium font-medium-custom focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${activeCategory === name ? "border-brand-hover bg-linear-to-b from-brand to-brand-hover text-text-inverse shadow-sm" : "border-border-clear hover:border-brand"}`}
+              className={`inline-flex min-h-10 max-w-full items-center gap-2 rounded-2xl border px-2.5 py-1 text-left text-small font-medium-custom wrap-anywhere focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring @sm:rounded-full @sm:px-3 @sm:text-medium ${activeCategory === name ? "border-brand-hover bg-linear-to-b from-brand to-brand-hover text-text-inverse shadow-sm" : "border-border-clear hover:border-brand"}`}
             >
-              {!name && <LayoutGrid size={16} aria-hidden="true" />}
+              {!name && <LayoutGrid size={16} className="shrink-0" aria-hidden="true" />}
               {name || "Todos"}
             </Button>
           ))}
@@ -61,23 +61,23 @@ export default function OrderCatalog({ menu, error, disabled, formatPrice, onAdd
       )}
       {error ? (
         <div className="mt-5 flex flex-wrap items-center gap-3">
-          <p role="alert" className="text-medium text-error [.dark_&]:text-brand-soft">{error}</p>
+          <p role="alert" className="text-medium text-error">{error}</p>
           <Button onClick={onRetry} className="rounded-lg border border-brand px-3 py-1 text-medium">Reintentar</Button>
         </div>
       ) : visibleProducts?.length ? (
-        <ul className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(min(100%,9rem),1fr))] gap-3">
+        <ul className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(min(100%,6.75rem),1fr))] gap-2 @sm:mt-5 @sm:grid-cols-[repeat(auto-fill,minmax(min(100%,9rem),1fr))] @sm:gap-3">
           {visibleProducts.map((product) => (
-            <li key={product.id} className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-border-clear/45 bg-background-div shadow-sm [.dark_&]:border-border-strong [.dark_&]:bg-background-inverse">
+            <li key={product.id} className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-border-clear/45 bg-background-div shadow-sm">
               <OrderProductImage src={product.menuImage} className="aspect-[2/1]" />
               <div className="flex flex-1 flex-col gap-1 px-2.5 py-2">
-                <h3 className="break-words text-medium leading-tight font-medium-custom">{product.menuName}</h3>
+                <h3 className="wrap-anywhere text-medium leading-tight font-medium-custom">{product.menuName}</h3>
                 <div className="mt-auto flex flex-wrap items-center justify-between gap-1">
-                  <span className="text-body font-heading text-text-brand [.dark_&]:text-brand-soft">{formatPrice(product.price)}</span>
+                  <span className="min-w-0 wrap-anywhere text-medium font-heading text-text-brand @sm:text-body">{formatPrice(product.price)}</span>
                   <Button
                     aria-label={`Agregar ${product.menuName}`}
                     disabled={disabled}
                     onClick={() => onAdd(product)}
-                    className="grid size-8 shrink-0 place-items-center rounded-full bg-linear-to-b from-brand to-brand-hover text-text-inverse shadow-sm enabled:hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-50"
+                    className="grid size-10 shrink-0 place-items-center rounded-full bg-linear-to-b from-brand to-brand-hover text-text-inverse shadow-sm enabled:hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:opacity-50 @md:size-8"
                   >
                     <Plus size={20} aria-hidden="true" />
                   </Button>

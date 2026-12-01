@@ -8,12 +8,12 @@ export default function StatusBadge({
 }) {
   const tones = {
     success: outlined
-      ? "bg-green-100 text-green-700 border border-green-200"
-      : "bg-green-100 text-green-700",
-    warning: "bg-yellow-100 text-yellow-700",
+      ? "bg-positive-soft text-positive border border-positive-border"
+      : "bg-positive-soft text-positive",
+    warning: "bg-pending-soft text-pending-text",
     danger: outlined
-      ? "bg-red-100 text-red-700 border border-red-200"
-      : "bg-red-100 text-red-700",
+      ? "bg-danger-soft text-danger border border-danger-border"
+      : "bg-danger-soft text-danger",
   };
 
   const Component = onClick ? "button" : "span";

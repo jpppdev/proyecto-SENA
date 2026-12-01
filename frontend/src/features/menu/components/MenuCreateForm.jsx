@@ -95,8 +95,8 @@ export default function MenuCreateForm() {
       {isSuccess && (
         <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-background-inverse/40 backdrop-blur-md transition-all duration-300">
           <div className="w-32 h-32 bg-surface-muted rounded-[2rem] rotate-3 flex items-center justify-center mb-6 shadow-xl relative">
-            <UtensilsCrossed className="w-14 h-14 text-brand -rotate-3" />
-            <div className="absolute -bottom-2 -right-2 bg-success rounded-full p-2 border-4 border-surface-muted -rotate-3">
+            <UtensilsCrossed className="w-14 h-14 text-brand-accent -rotate-3" />
+            <div className="absolute -bottom-2 -right-2 bg-success-emblem rounded-full p-2 border-4 border-surface-muted -rotate-3">
               <Check className="w-6 h-6 text-text-inverse" strokeWidth={3} />
             </div>
           </div>
@@ -113,7 +113,7 @@ export default function MenuCreateForm() {
           
           <div className="relative">
             {/* Cuadro interactivo con el FileInput activado */}
-            <div className={`h-24 w-24 rounded-[1.75rem] rotate-3 bg-brand flex items-center justify-center text-text-success shadow-lg overflow-hidden [&_.border-dashed]:!border-transparent [&_.text-blue-500]:!hidden ${formData.menuImage?.length > 0 ? "[&>div>div:last-child]:!hidden" : ""}`}>
+            <div className={`h-24 w-24 rounded-[1.75rem] rotate-3 bg-brand flex items-center justify-center text-text-success shadow-lg overflow-hidden [&_.border-dashed]:!border-transparent [&_.text-info-link]:!hidden ${formData.menuImage?.length > 0 ? "[&>div>div:last-child]:!hidden" : ""}`}>
               
               {(!formData.menuImage || formData.menuImage.length === 0) && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-10 -rotate-3">

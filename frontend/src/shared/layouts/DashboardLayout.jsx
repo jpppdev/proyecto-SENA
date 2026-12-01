@@ -8,7 +8,7 @@ export default function DashboardLayout() {
 
   return (
     <div
-      className="flex min-h-screen w-full flex-col overflow-x-clip bg-[radial-gradient(ellipse_at_43%_18%,#fffbf8_0%,#fff7f0_65%,#fff2e8_100%)]"
+      className="flex min-h-screen w-full flex-col overflow-x-clip bg-(image:--semantic-dashboard-background)"
     >
       <Navbar />
 

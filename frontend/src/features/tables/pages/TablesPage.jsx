@@ -200,7 +200,7 @@ export default function TablesPage() {
   }
 
   return (
-    <div className="min-w-0 space-y-4 p-4 text-text-primary sm:p-6 [.dark_&]:bg-background-inverse [.dark_&]:text-text-inverse">
+    <div className="min-w-0 space-y-4 p-4 text-text-primary sm:p-6">
       <TablesHeader
         onReport={handleReport}
         canReport={filteredTables.length > 0}

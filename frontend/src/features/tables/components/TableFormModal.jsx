@@ -82,12 +82,12 @@ export default function TableFormModal({ isOpen, onClose, onSubmit, initialTable
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-backdrop/50 p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="table-modal-title"
     >
-      <div className={`${panelClass} w-full max-w-md p-6 text-text-primary [.dark_&]:text-text-inverse`}>
+      <div className={`${panelClass} w-full max-w-md p-6 text-text-primary`}>
         <div className="mb-4 flex items-center justify-between gap-2 border-b border-border-clear2 pb-3">
           <div>
             <h2 id="table-modal-title" className="text-title font-heading">

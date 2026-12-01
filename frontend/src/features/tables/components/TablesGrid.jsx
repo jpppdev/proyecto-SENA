@@ -12,7 +12,7 @@ function TableCard({ table, selected, onSelect, onEdit, onDisable, canManage, co
         onClick={() => onSelect(table.number)}
         className={`flex h-full w-full min-w-0 items-center gap-2 rounded-2xl p-3 focus-visible:outline-2 focus-visible:outline-focus-ring ${compact ? "flex-wrap pr-9 text-left" : "flex-col text-center"}`}
       >
-        <Armchair className="shrink-0 text-text-brand [.dark_&]:text-brand-soft" size={28} aria-hidden="true" />
+        <Armchair className="shrink-0 text-text-brand" size={28} aria-hidden="true" />
         <span className={compact ? "mr-auto" : ""}>
           <span className="block font-heading">{table.name}</span>
           <span className={`block text-medium ${secondaryText}`}>
@@ -34,7 +34,7 @@ function TableCard({ table, selected, onSelect, onEdit, onDisable, canManage, co
             {canManage && (
               <>
                 <DropdownItem onClick={() => onEdit(table)}>Editar mesa</DropdownItem>
-                <DropdownItem onClick={() => onDisable(table)} className="text-red-600">
+                <DropdownItem onClick={() => onDisable(table)} className="text-danger-text">
                   Deshabilitar mesa
                 </DropdownItem>
               </>

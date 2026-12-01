@@ -6,7 +6,7 @@ export default function DeleteCounter2() {
     return (
         <div>
             <p>Contador: {count}</p>
-            <button type="button" onClick={() => setCount((value) => value + 1)} className="border p-6 rounded-md bg-yellow-500">
+            <button type="button" onClick={() => setCount((value) => value + 1)} className="border p-6 rounded-md bg-pending-indicator">
                 Incrementar
             </button>
         </div>

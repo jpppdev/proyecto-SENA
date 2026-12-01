@@ -21,9 +21,9 @@ export default function DishCategories({ counts, total, selected, onSelect }) {
             type="button"
             aria-pressed={active}
             onClick={() => onSelect(category)}
-            className={`flex min-h-11 min-w-0 items-center gap-2 rounded-xl border px-2 py-1 text-left text-small font-medium-custom shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring ${active ? "border-brand bg-brand text-text-success hover:bg-brand-hover" : "border-border-clear2 bg-background-div text-text-primary hover:bg-brand-soft [.dark_&]:border-border-strong [.dark_&]:bg-background-inverse [.dark_&]:text-text-inverse"}`}
+            className={`flex min-h-11 min-w-0 items-center gap-2 rounded-xl border px-2 py-1 text-left text-small font-medium-custom shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring ${active ? "border-brand bg-brand text-text-success hover:bg-brand-hover" : "border-border-clear2 bg-background-div text-text-primary hover:bg-brand-soft"}`}
           >
-            <Icon size={17} aria-hidden="true" className={`shrink-0 ${active ? "text-current" : "text-text-brand [.dark_&]:text-brand-soft"}`} />
+            <Icon size={17} aria-hidden="true" className={`shrink-0 ${active ? "text-current" : "text-text-brand"}`} />
             <span className="min-w-0 flex-1 wrap-break-word">{category ?? "Todos"}</span>
             <span className="shrink-0 rounded-full bg-background-clear px-1.5 py-0.5 text-text-coffee">{count}</span>
           </button>
