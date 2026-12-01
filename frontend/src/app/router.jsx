@@ -29,6 +29,7 @@ import ProviderEditForm from "../features/provider/components/ProviderEditForm";
 import { AdminHomePage } from "../features/home";
 import { PermissionsPage } from "@/features/permissions";
 import { ProtectedRoute, PublicRoute, PermissionGuard } from "@/features/auth/components/ProtectedRoute";
+import PrivacyPolicy from "@/features/auth/components/PrivacyPolicy";
 
 
 const  router = createBrowserRouter([
@@ -36,6 +37,11 @@ const  router = createBrowserRouter([
         path: "/",
         element: <Navigate to="/login" replace/>
     },
+
+    {
+    path: "/privacy-policy",
+    element: <PrivacyPolicy />,
+  },
 
     // --- MÓDULO: AUTENTICACIÓN (solo accesible SIN sesión) ---
     {
