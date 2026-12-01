@@ -53,7 +53,7 @@ export default function PermissionsFilters({
 
       {selectedUserObj && (
         <div className="mb-8 flex items-center gap-3 rounded-2xl bg-background-div/90 border-2 border-border-hover px-5 py-3.5 text-sm font-semibold text-text-primary shadow-md">
-          <UserCheck className="text-brand shrink-0" size={22} />
+          <UserCheck className="text-brand-accent shrink-0" size={22} />
           <span>
             Editando permisos específicos para el usuario:{" "}
             <strong className="font-extrabold text-text-negative">

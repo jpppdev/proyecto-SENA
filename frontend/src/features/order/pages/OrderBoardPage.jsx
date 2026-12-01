@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
-import { FileDown } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { Button, SearchField } from "@/shared";
-import ListPageHeader from "@/shared/components/ListPageHeader";
+import { Button } from "@/shared";
 import { usePermissions } from "@/features/permissions";
+import { OrderBoardHeader, OrderSearch } from "../components/OrderBoardToolbar";
 import OrderCard from "../components/OrderCard";
 import { OrderFilters, OrderStatistics } from "../components/OrderListControls";
 import OrderPagination from "../components/OrderPagination";
@@ -56,47 +55,29 @@ export default function OrderBoardPage() {
   const pageOrders = results.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
 
   return (
-    <div className="mx-auto w-full max-w-[1680px] space-y-4 p-3 sm:p-6 text-text-primary [.dark_&]:text-text-inverse">
-      <SearchField
-        value={search}
-        onChange={(value) => { setSearch(value); setPage(0); }}
-        placeholder="Buscar órdenes, mesa o cliente…"
-        ariaLabel="Buscar por número de orden, mesa o cliente"
-        variant="outlined"
-        fullWidth
-        className="min-w-0 max-w-3xl rounded-full! border-border-clear/45! bg-background-div! shadow-sm [&_input]:min-w-0 [&_input]:placeholder-text-secondary! [&_svg]:text-text-brand! [.dark_&]:bg-background-inverse! [.dark_&]:[&_input]:placeholder-text-inverse!"
-      />
+    <div className="mx-auto w-full max-w-[1680px] space-y-4 px-2 py-3 text-text-primary sm:p-4 lg:p-6">
+      <OrderSearch value={search} onChange={(value) => { setSearch(value); setPage(0); }} />
 
-      <section className="min-w-0 space-y-5 rounded-3xl border border-border-clear/35 bg-background-div/55 p-3 shadow-sm sm:p-5 lg:p-6 [.dark_&]:border-border-strong [.dark_&]:bg-background-inverse/80">
-        <div className="[&_header]:mb-0 [&_header_h1]:text-title [&_header_h1]:sm:text-main [.dark_&]:[&_header_h1]:text-text-inverse [.dark_&]:[&_header_p]:text-text-inverse">
-          <ListPageHeader
-            title="Todas las órdenes"
-            description={orders ? `${numberFormat.format(orders.length)} total` : "— total"}
-          >
-            <Button variant="tertiary" disabled={!orders?.length} onClick={() => setIsReportModalOpen(true)} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-border-clear px-3 text-medium font-medium-custom enabled:cursor-pointer enabled:hover:border-brand focus-visible:outline-2 focus-visible:outline-focus-ring disabled:opacity-50">
-              <FileDown size={17} aria-hidden="true" /> Reportar orden
-            </Button>
-            {can("orders", "create") && (
-              <Button onClick={() => navigate("/dashboard/orderCreate")} className="min-h-10 cursor-pointer rounded-xl bg-brand-hover px-3 text-medium font-medium-custom text-text-inverse hover:bg-text-coffee focus-visible:outline-2 focus-visible:outline-focus-ring">
-                Crear orden
-              </Button>
-            )}
-          </ListPageHeader>
-        </div>
+      <section className="min-w-0 space-y-4 rounded-2xl border border-border-clear/35 bg-background-div/55 p-2.5 shadow-sm sm:space-y-5 sm:rounded-3xl sm:p-4 lg:p-6">
+        <OrderBoardHeader
+          total={orders?.length}
+          onReport={() => setIsReportModalOpen(true)}
+          onCreate={can("orders", "create") ? () => navigate("/dashboard/orderCreate") : undefined}
+        />
 
         <OrderStatistics orders={orders} />
         <OrderFilters orders={orders} filter={filter} onChange={(value) => { setFilter(value); setPage(0); }} />
 
         {error && (
           <div className="flex flex-wrap items-center gap-3">
-            <p role="alert" className="text-medium text-error [.dark_&]:text-brand-soft">{error}</p>
+            <p role="alert" className="text-medium text-error">{error}</p>
             <Button variant="tertiary" onClick={() => setRequest((previous) => previous + 1)}>Reintentar</Button>
           </div>
         )}
         {pageOrders.length > 0 ? (
           <>
             <p className="sr-only" role="status">{numberFormat.format(results.length)} órdenes encontradas</p>
-            <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+            <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-2.5 lg:grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))] lg:gap-3 2xl:grid-cols-3">
               {pageOrders.map((order) => <li key={order.id} className="min-w-0"><OrderCard order={order} /></li>)}
             </ul>
           </>

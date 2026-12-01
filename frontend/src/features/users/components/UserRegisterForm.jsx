@@ -4,13 +4,12 @@ import { getDocumentTypes } from "@/services/selectService";
 import { useNavigate } from "react-router-dom";
 import { userSchema } from "../schemas/userSchema";
 import { createUser } from "../services/userServices";
-import { UserPlus, ArrowLeft, Check, User } from "lucide-react";
+import { ArrowLeft, User } from "lucide-react";
 import { showSuccessAlert, showErrorAlert, showCancelAlert } from "@/shared/services/alertService";
 
 export default function UserRegisterForm() {
   // Estado
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
 
   // Navegación
   const navigate = useNavigate();
@@ -63,11 +62,7 @@ export default function UserRegisterForm() {
   const handleSubmit = async (e) => {
     e?.preventDefault();
 
-    const dataToValidate = {
-      ...formData,
-      userImage: formData.userImage?.length > 0 ? formData.userImage : undefined,
-    };
-    const result = userSchema.safeParse(dataToValidate);
+    const result = userSchema.safeParse(formData);
 
     if (!result.success) {
       const fieldErrors = {};
@@ -75,6 +70,10 @@ export default function UserRegisterForm() {
       result.error.issues.forEach((issue) => {
         fieldErrors[issue.path[0]] = issue.message;
       });
+
+      if (fieldErrors.userImage && !formData.userImage?.length) {
+        fieldErrors.userImage = "Selecciona una foto.";
+      }
 
       setErrors(fieldErrors);
       await showErrorAlert({
@@ -92,8 +91,6 @@ export default function UserRegisterForm() {
     try {
       const response = await createUser(result.data);
       console.log("Usuario creado:", response);
-
-      setIsSuccess(true);
 
       await showSuccessAlert({
         title: "Usuario creado",
@@ -130,21 +127,6 @@ export default function UserRegisterForm() {
   return (
     <div className="relative w-full max-w-[1024px] min-h-[600px] mx-auto mt-12 bg-background-div/60 backdrop-blur-md rounded-[2.5rem] shadow-md overflow-hidden border border-border/50 p-8 md:p-10 text-text-primary">
       
-      {/* --- CAPA DE ÉXITO (OVERLAY) --- */}
-      {isSuccess && (
-        <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-background-inverse/40 backdrop-blur-md transition-all duration-300">
-          <div className="w-32 h-32 bg-surface-muted rounded-[2rem] rotate-3 flex items-center justify-center mb-6 shadow-xl relative">
-            <UserPlus className="w-14 h-14 text-brand -rotate-3" />
-            <div className="absolute -bottom-2 -right-2 bg-success rounded-full p-2 border-4 border-surface-muted -rotate-3">
-              <Check className="w-6 h-6 text-text-inverse" strokeWidth={3} />
-            </div>
-          </div>
-          <h2 className="text-text-primary text-2xl font-bold tracking-wide drop-shadow-md">
-            ¡Usuario Creado!
-          </h2>
-        </div>
-      )}
-
       {/* --- CONTENEDOR INTERNO --- */}
       <div className="w-full relative">
         
@@ -154,9 +136,8 @@ export default function UserRegisterForm() {
           {/* CONTENEDOR PRINCIPAL DEL AVATAR CON MANEJO DE ERROR */}
           <div className="relative flex flex-col items-center">
             <div
-              className={`h-24 w-24 rounded-[1.75rem] rotate-3 flex items-center justify-center text-text-success shadow-lg overflow-hidden [&_.border-dashed]:!border-transparent [&_.text-blue-500]:!hidden transition-all duration-300
-              ${formData.userImage?.length > 0 ? "[&>div>div:last-child]:!hidden" : ""} 
-              ${errors.userImage ? "bg-error ring-4 ring-error/50" : "bg-brand"}`}
+              className={`h-24 w-24 rounded-[1.75rem] rotate-3 flex items-center justify-center text-text-success shadow-lg overflow-hidden [&_.border-dashed]:!border-transparent [&_.text-info-link]:!hidden transition-all duration-300
+              ${errors.userImage ? "border-2 border-danger-emphasis bg-error-emblem" : "bg-brand"}`}
             >
               {(!formData.userImage || formData.userImage.length === 0) && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-10 -rotate-3">
@@ -165,7 +146,10 @@ export default function UserRegisterForm() {
                 </div>
               )}
               
-              <div className="absolute inset-0 z-0 flex items-center justify-center -rotate-3 scale-[1.35]">
+              <div
+                className={`absolute inset-0 z-0 flex items-center justify-center -rotate-3 scale-[1.35]
+                  ${formData.userImage.length > 0 ? "[&>div>div:last-of-type]:hidden" : ""}`}
+              >
                 <FileInput
                   value={formData.userImage}
                   onChange={(files) => setFormData((prev) => ({ ...prev, userImage: files }))}
@@ -178,7 +162,7 @@ export default function UserRegisterForm() {
 
             {/* TEXTO DEL ERROR FUERA DE LA ROTACIÓN */}
             {errors.userImage && (
-              <span className="absolute -bottom-6 text-error text-xs font-bold text-center w-max whitespace-nowrap z-10">
+              <span className="absolute -bottom-6 text-caption text-danger-emphasis text-center w-max whitespace-nowrap z-10">
                 {errors.userImage}
               </span>
             )}
@@ -247,7 +231,11 @@ export default function UserRegisterForm() {
                 SENSIBLES
               </h3>
               <Select variant="create" label="Estado" htmlFor="isActive" name="isActive" value={formData.isActive} onChange={handleChange} error={errors.isActive} options={[{ label: "Activo", value: "true" }, { label: "Inactivo", value: "false" }]} />
-              <Select variant="create" label="Tipo de Usuario" htmlFor="role" name="role" value={formData.role} onChange={handleChange} error={errors.role} options={[{ label: "Administrador", value: "administrador" }, { label: "Mesero", value: "mesero" }, { label: "Empleado", value: "empleado" }, { label: "Cajero", value: "cajero" }, { label: "Usuario Normal", value: "usuario" }]} />
+              <Select variant="create" label="Tipo de Usuario" htmlFor="role" name="role" value={formData.role} onChange={handleChange} error={errors.role} options={[
+                { label: "Administrador", value: "administrador" },
+                { label: "Mesero", value: "mesero" },
+                { label: "Cajero", value: "cajero" },
+              ]} />
               <Input variant="primary" size="md" label="Contraseña" htmlFor="userPassword" name="userPassword" type="password" value={formData.userPassword} onChange={handleChange} error={errors.userPassword} placeholder="Mínimo 8 caracteres" />
             </div>
 

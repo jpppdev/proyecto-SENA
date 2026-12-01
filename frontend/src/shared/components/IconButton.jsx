@@ -35,7 +35,7 @@ export const IconButton = React.forwardRef(function IconButton(
     const baseStyles = `
         inline-flex items-center justify-center
         transition-colors duration-200
-        focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2
+        focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ring-offset-background-div
         disabled:opacity-50 disabled:pointer-events-none
     `;
 
@@ -54,17 +54,17 @@ export const IconButton = React.forwardRef(function IconButton(
         `,
         primary: `
             rounded-full
-            text-text-inverse bg-blue-600
-            hover:bg-blue-700
-            focus-visible:ring-blue-500
+            text-text-inverse bg-info-action
+            hover:bg-info-action-hover
+            focus-visible:ring-info-border
         `,
         action: `
-            rounded-[14px] text-brand bg-border-clear2
+            rounded-[14px] text-brand-accent bg-border-clear2
             hover:bg-brand-soft/40 focus-visible:ring-focus-ring
         `,
         danger: `
-            rounded-[14px] text-[#ff3038] bg-[#ffeded]
-            hover:bg-[#ffdddd] focus-visible:ring-red-400
+            rounded-[14px] text-danger-icon bg-danger-icon-background
+            hover:bg-danger-icon-hover focus-visible:ring-danger-focus
         `,
     };
 

@@ -17,7 +17,7 @@ export default function Home() {
       }}
     >
       {/* TARJETA PRINCIPAL */}
-      <div className="relative w-full max-w-6xl h-[520px] rounded-3xl overflow-hidden bg-black/40 backdrop-blur-md shadow-2xl">
+      <div className="relative w-full max-w-6xl h-[520px] rounded-3xl overflow-hidden bg-backdrop/40 backdrop-blur-md shadow-2xl">
 
         {/* CONTENIDO */}
         <div className="relative z-10 flex items-center h-full px-16">
@@ -25,15 +25,15 @@ export default function Home() {
           {/* TEXTO */}
           <div className="w-1/2">
 
-            <h2 className="text-main font-bold text-white mb-4">
+            <h2 className="text-main font-bold text-on-photo mb-4">
               Plato De La Casa
             </h2>
 
-            <h1 className="text-title font-bold text-white">
+            <h1 className="text-title font-bold text-on-photo">
               SALMON
             </h1>
 
-            <h3 className="text-title font-bold text-white mt-2">
+            <h3 className="text-title font-bold text-on-photo mt-2">
               Rebosado
             </h3>
 
@@ -47,7 +47,7 @@ export default function Home() {
                 ORDENAR
               </Button>
 
-              <span className="text-subtitle font-bold text-white">
+              <span className="text-subtitle font-bold text-on-photo">
                 $ 50.000
               </span>
 

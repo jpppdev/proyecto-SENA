@@ -28,7 +28,7 @@ export default function OrderListPage() {
   }, []);
 
   return (
-    <div className="min-w-0 p-4 sm:p-6">
+    <div className="min-w-0 p-2 sm:p-4 lg:p-6">
       <ListPageHeader
         title="Listado de Órdenes"
         description="Consulta y gestiona las órdenes registradas."
@@ -44,7 +44,7 @@ export default function OrderListPage() {
         )}
       </ListPageHeader>
 
-      <DataTable data={ordersData} columns={OrderColumns} />
+      <DataTable data={ordersData} columns={OrderColumns} responsive searchPlaceholder="Buscar órdenes…" />
 
       <OrderReportConfigModal
         isOpen={isReportModalOpen}

@@ -11,7 +11,7 @@ export const orderStates = {
   pending: { label: "Pendiente", plural: "Pendientes", style: "bg-brand-soft/45 text-text-coffee" },
   preparing: { label: "En preparación", plural: "En preparación", style: "bg-border-clear2 text-text-brand" },
   ready: { label: "Lista", plural: "Listas", style: "bg-background-clear text-text-coffee" },
-  delivered: { label: "Entregada", plural: "Entregadas", style: "bg-[var(--color-tertiary-200)] text-text-coffee" },
+  delivered: { label: "Entregada", plural: "Entregadas", style: "bg-delivered-soft text-text-coffee" },
   cancelled: { label: "Cancelada", plural: "Canceladas", style: "bg-brand-light text-text-secondary" },
   disabled: { label: "Deshabilitada", style: "bg-brand-light text-text-secondary" },
   unknown: { label: "Sin estado", style: "bg-brand-light text-text-secondary" },

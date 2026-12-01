@@ -46,7 +46,7 @@ export default function StatusSwitch({
                 relative inline-flex items-center
                 rounded-full transition-colors
                 ${sizes[size]}
-                ${isActive ? "bg-green-500" : "bg-surface-muted"}
+                ${isActive ? "bg-positive-indicator" : "bg-surface-muted"}
                 ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
             `}
         >
@@ -62,7 +62,7 @@ export default function StatusSwitch({
             >
                 {/* Icono que cambia dependiendo del estado */}
                 {isActive ? (
-                    <Check size={12} className="text-green-600" />
+                    <Check size={12} className="text-positive-text" />
                 ) : (
                     <X size={12} className="text-text-muted" />
                 )}

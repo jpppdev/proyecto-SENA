@@ -60,28 +60,30 @@ export default function OrderRowActions({ order, variant }) {
     const manage = canEdit && (!canView || ["pending", "preparing"].includes(order.stage));
     const primaryLabel = manage ? "Gestionar" : "Ver detalle";
     const PrimaryIcon = manage ? Settings : Eye;
-    const iconClass = "grid size-10 shrink-0 cursor-pointer place-items-center rounded-xl bg-background-clear/55 hover:bg-background-clear focus-visible:outline-2 focus-visible:outline-focus-ring [.dark_&]:bg-surface-muted [.dark_&]:text-text-primary";
+    const iconClass = "grid size-10 shrink-0 cursor-pointer place-items-center rounded-xl bg-background-clear/55 hover:bg-background-clear focus-visible:outline-2 focus-visible:outline-focus-ring";
 
     return (
-      <div className="mt-auto flex gap-2">
-        {(canView || canEdit) && (
-          <Button
-            onClick={manage ? handleEdit : handleView}
-            className="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-background-clear/75 px-2 text-medium font-medium-custom hover:bg-background-clear focus-visible:outline-2 focus-visible:outline-focus-ring [.dark_&]:bg-surface-muted [.dark_&]:text-text-primary"
-          >
-            <PrimaryIcon size={18} aria-hidden="true" /> {primaryLabel}
-          </Button>
-        )}
-        {canView && canEdit && (
-          <Button onClick={manage ? handleView : handleEdit} aria-label={manage ? "Ver detalle" : "Gestionar"} title={manage ? "Ver detalle" : "Gestionar"} className={iconClass}>
-            {manage ? <Eye size={17} aria-hidden="true" /> : <Settings size={17} aria-hidden="true" />}
-          </Button>
-        )}
-        {canDisable && order.stage !== "disabled" && (
-          <Button onClick={handleDisable} aria-label="Deshabilitar orden" title="Deshabilitar orden" className={iconClass}>
-            <Ban size={17} aria-hidden="true" />
-          </Button>
-        )}
+      <div className="@container mt-auto min-w-0">
+        <div className="flex min-w-0 flex-wrap gap-1.5 @xs:gap-2">
+          {(canView || canEdit) && (
+            <Button
+              onClick={manage ? handleEdit : handleView}
+              className="inline-flex min-h-10 min-w-0 basis-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-background-clear/75 px-2 text-medium font-medium-custom hover:bg-background-clear focus-visible:outline-2 focus-visible:outline-focus-ring @2xs:flex-1 @2xs:basis-auto"
+            >
+              <PrimaryIcon size={18} aria-hidden="true" /> {primaryLabel}
+            </Button>
+          )}
+          {canView && canEdit && (
+            <Button onClick={manage ? handleView : handleEdit} aria-label={manage ? "Ver detalle" : "Gestionar"} title={manage ? "Ver detalle" : "Gestionar"} className={iconClass}>
+              {manage ? <Eye size={17} aria-hidden="true" /> : <Settings size={17} aria-hidden="true" />}
+            </Button>
+          )}
+          {canDisable && order.stage !== "disabled" && (
+            <Button onClick={handleDisable} aria-label="Deshabilitar orden" title="Deshabilitar orden" className={iconClass}>
+              <Ban size={17} aria-hidden="true" />
+            </Button>
+          )}
+        </div>
       </div>
     );
   }

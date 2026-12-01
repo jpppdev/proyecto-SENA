@@ -48,7 +48,7 @@ function TableOrderSummary({ orderId, menuImages }) {
       ) : <p className="p-3">El pedido no tiene productos registrados.</p>}
       <div className="flex flex-wrap justify-between gap-2 border-t border-border-clear2 bg-brand-soft/15 p-3 font-heading">
         <span>Total</span>
-        <span className="text-text-brand [.dark_&]:text-brand-soft">{formatMoney(order.total)}</span>
+        <span className="text-text-brand">{formatMoney(order.total)}</span>
       </div>
     </div>
   );

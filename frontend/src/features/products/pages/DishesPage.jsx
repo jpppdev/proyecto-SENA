@@ -60,7 +60,7 @@ export default function DishesPage() {
   }
 
   return (
-    <section className="mx-auto flex max-w-(--breakpoint-2xl) flex-col gap-5 px-3 py-5 text-text-primary sm:px-6 in-[.dark]:bg-background-inverse in-[.dark]:text-text-inverse" aria-labelledby="dishes-title">
+    <section className="mx-auto flex max-w-(--breakpoint-2xl) flex-col gap-5 px-3 py-5 text-text-primary sm:px-6" aria-labelledby="dishes-title">
       <h1 id="dishes-title" className="sr-only">Platillos</h1>
       <DishCategories counts={counts} total={dishes.length} selected={selectedCategory} onSelect={selectCategory} />
 

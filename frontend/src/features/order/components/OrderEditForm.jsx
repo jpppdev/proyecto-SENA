@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "@/shared";
 import { getOrderById } from "../services/orderServices";
@@ -26,12 +26,12 @@ export default function OrderEditForm() {
   if (current?.order) return <OrderForm key={id} order={current.order} />;
 
   return (
-    <section className="mx-auto w-full max-w-[1680px] space-y-4 p-6 text-text-primary [.dark_&]:text-text-inverse">
+    <section className="mx-auto w-full max-w-[1680px] space-y-4 p-3 sm:p-6 text-text-primary">
       <h1 className="text-title font-heading sm:text-main">Editar Orden #{id}</h1>
       {current?.error ? (
         <>
           <p role="alert">{current.error}</p>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-3">
             <Button onClick={() => setRequest((previous) => previous + 1)}>Reintentar</Button>
             <Button variant="tertiary" onClick={() => navigate(-1)}>Volver a Órdenes</Button>
           </div>
