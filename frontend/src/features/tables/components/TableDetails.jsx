@@ -1,23 +1,28 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Armchair, Check, FileText, Pencil } from "lucide-react";
+import { Armchair, Check, CreditCard, FileText, Pencil } from "lucide-react";
 import { Button, Select } from "@/shared";
 import { getOrderById } from "@/features/order/services/orderServices";
 import restaurant from "@/assets/images/Img-Restaurante.jpeg";
 import TableStatus from "./TableStatus";
 import { formatMoney, panelClass, secondaryText } from "./tableStyles";
 
-function TableOrderSummary({ orderId, menuImages }) {
+function TableOrderSummary({ orderId, menuImages, onOrderLoaded }) {
   const [result, setResult] = useState(null);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
     getOrderById(orderId)
-      .then((order) => { if (active) setResult({ order }); })
+      .then((order) => {
+        if (active) {
+          setResult({ order });
+          onOrderLoaded?.(order);
+        }
+      })
       .catch((error) => { if (active) setResult({ error: error.message }); });
     return () => { active = false; };
-  }, [orderId, attempt]);
+  }, [orderId, attempt, onOrderLoaded]);
 
   if (!result) return <p role="status">Cargando pedido…</p>;
   if (result.error) return (
@@ -54,14 +59,39 @@ function TableOrderSummary({ orderId, menuImages }) {
   );
 }
 
-export default function TableDetails({ table, orderPermissions, menuImages, canManage, onEdit, onRelease }) {
+export default function TableDetails({ table, orderPermissions, menuImages, canManage, onEdit, onRelease, onPay }) {
   const navigate = useNavigate();
   const [selectedOrder, setSelectedOrder] = useState("");
+  const [loadedOrder, setLoadedOrder] = useState(null);
   const activeOrders = table.activeOrders ?? [];
   const currentOrder = activeOrders.find(({ id }) => String(id) === selectedOrder) ?? activeOrders[0];
   const canView = orderPermissions.includes("view");
   const canEdit = canView && orderPermissions.includes("edit");
   const canRelease = table.status !== "available";
+
+  const handlePay = async () => {
+    let orderData = loadedOrder;
+    if (!orderData && currentOrder?.id) {
+      try {
+        orderData = await getOrderById(currentOrder.id);
+      } catch {
+        orderData = null;
+      }
+    }
+
+    const tableToPay = orderData
+      ? {
+          ...table,
+          activeOrders: activeOrders.map((order) =>
+            String(order.id) === String(orderData.id)
+              ? { ...order, items: orderData.dishes ?? order.items ?? [] }
+              : order
+          ),
+        }
+      : table;
+
+    onPay?.(tableToPay);
+  };
 
   return (
     <aside aria-label={`Información de ${table.name}`} className={`${panelClass} space-y-4 p-3 sm:p-4`}>
@@ -89,7 +119,7 @@ export default function TableDetails({ table, orderPermissions, menuImages, canM
             {activeOrders.length > 1 && (
               <Select variant="create" label="Pedido activo" htmlFor="tables-current-order" value={String(currentOrder.id)} options={activeOrders.map(({ id }) => ({ value: String(id), label: `Pedido #${id}` }))} onChange={(event) => setSelectedOrder(event.target.value)} />
             )}
-            <TableOrderSummary key={currentOrder.id} orderId={currentOrder.id} menuImages={menuImages} />
+            <TableOrderSummary key={currentOrder.id} orderId={currentOrder.id} menuImages={menuImages} onOrderLoaded={setLoadedOrder} />
           </>
         ) : (
           <p className={`rounded-xl border border-border-clear2 p-3 ${secondaryText}`}>
@@ -110,9 +140,15 @@ export default function TableDetails({ table, orderPermissions, menuImages, canM
             <Pencil className="mr-2 size-4" aria-hidden="true" /> Editar mesa
           </Button>
         )}
-        <Button disabled={!canRelease} onClick={() => onRelease(table)}>
-          <Check className="mr-2 size-4" aria-hidden="true" /> Liberar mesa
-        </Button>
+        {activeOrders.length > 0 ? (
+          <Button disabled={!canRelease} onClick={handlePay}>
+            <CreditCard className="mr-2 size-4" aria-hidden="true" /> Pagar mesa
+          </Button>
+        ) : (
+          <Button disabled={!canRelease} onClick={() => onRelease(table)}>
+            <Check className="mr-2 size-4" aria-hidden="true" /> Liberar mesa
+          </Button>
+        )}
       </div>
     </aside>
   );
