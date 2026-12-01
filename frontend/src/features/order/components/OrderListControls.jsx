@@ -1,5 +1,14 @@
 import { Button } from "@/shared";
+import { CheckCircle2, ChefHat, CircleX, HandPlatter, ReceiptText } from "lucide-react";
 import { matchesOrderFilter, numberFormat, orderFilters, orderStates } from "../data/orderList";
+
+const statisticsIcons = {
+  pending: ReceiptText,
+  preparing: ChefHat,
+  ready: HandPlatter,
+  delivered: CheckCircle2,
+  cancelled: CircleX,
+};
 
 export function OrderStatistics({ orders }) {
   const counts = orders?.reduce((result, { stage }) => {
@@ -10,10 +19,17 @@ export function OrderStatistics({ orders }) {
   return (
     <section aria-label="Estadísticas de órdenes" className="@container">
       <div className="grid grid-cols-2 gap-2 @sm:grid-cols-3 @3xl:grid-cols-5 @3xl:gap-2.5">
-        {Object.entries(orderStates).filter(([, state]) => state.plural).map(([id, state]) => (
-          <div key={id} className={`flex flex-col items-center justify-center gap-1 rounded-2xl px-2 py-3 text-center sm:rounded-3xl sm:py-4 ${state.style}`}>
-            <strong className="min-w-0 max-w-full text-title leading-none font-heading wrap-anywhere tabular-nums @md:text-main">{counts ? numberFormat.format(counts[id] ?? 0) : "—"}</strong>
-            <span className="text-small @sm:text-medium @3xl:text-body">{state.plural}</span>
+        {Object.entries(statisticsIcons).map(([id, Icon]) => (
+          <div key={id} className="flex min-w-0 items-center gap-3 rounded-2xl border border-border-clear2 bg-background-div/95 p-3 shadow-sm @md:p-5">
+            <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-2xl bg-border-clear2 text-brand-accent @md:size-12">
+              <Icon aria-hidden="true" className="size-5 @md:size-6" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <h2 className="text-sm font-semibold text-text-secondary wrap-anywhere">{orderStates[id].plural}</h2>
+              <div className="mt-1">
+                <strong className="text-3xl font-bold tabular-nums text-text-primary wrap-anywhere">{counts ? numberFormat.format(counts[id] ?? 0) : "—"}</strong>
+              </div>
+            </div>
           </div>
         ))}
       </div>
