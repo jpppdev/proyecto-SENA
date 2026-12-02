@@ -29,7 +29,7 @@ import ProviderEditForm from "../features/provider/components/ProviderEditForm";
 import { AdminHomePage } from "../features/home";
 import { PermissionsPage } from "@/features/permissions";
 import { ProtectedRoute, PublicRoute, PermissionGuard } from "@/features/auth/components/ProtectedRoute";
-import PrivacyPolicy from "@/features/auth/components/PrivacyPolicy";
+import DataProtectionNotice from "@/features/auth/components/DataProtectionNotice";
 import { DailySalesPage } from "@/features/sales";
 
 
@@ -40,8 +40,8 @@ const  router = createBrowserRouter([
     },
 
     {
-    path: "/privacy-policy",
-    element: <PrivacyPolicy />,
+    path: "/tratamiento-datos",
+    element: <DataProtectionNotice />,
   },
 
     // --- MÓDULO: AUTENTICACIÓN (solo accesible SIN sesión) ---

@@ -32,7 +32,7 @@ const POLICY_SECTIONS = [
   },
 ];
 
-function PrivacyPolicy() {
+function DataProtectionNotice() {
   const navigate = useNavigate();
 
   const handleBack = () => {
@@ -126,4 +126,4 @@ function PrivacyPolicy() {
   );
 }
 
-export default PrivacyPolicy;
+export default DataProtectionNotice;

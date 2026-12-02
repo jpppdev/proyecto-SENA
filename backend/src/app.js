@@ -22,6 +22,7 @@ import productRoutes from "./features/products/product.routes.js";
 import permissionRoutes from "./features/permissions/permission.routes.js";
 import tableRoutes from "./features/tables/table.routes.js";
 import uploadRoutes from "./features/uploads/upload.routes.js";
+import saleRoutes from "./features/sales/sale.routes.js";
 import { authenticateToken } from "./middlewares/auth.middleware.js";
 import { sqlInjectionGuard } from "./middlewares/security.middleware.js";
 
@@ -60,6 +61,7 @@ app.use("/api/products", authenticateToken, productRoutes);
 app.use("/api/permissions", authenticateToken, permissionRoutes);
 app.use("/api/tables", authenticateToken, tableRoutes);
 app.use("/api/uploads", authenticateToken, uploadRoutes);
+app.use("/api/sales", authenticateToken, saleRoutes);
 
 // Exportamos la aplicacion configurada
 // EL arranque del servidor se hace en server.js

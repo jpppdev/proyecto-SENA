@@ -2,7 +2,7 @@ import { ChefHat, ShieldCheck } from "lucide-react";
 
 const information = [
   { label: "Ayuda", text: "Accede a los módulos desde el menú lateral. En Usuarios puedes consultar, buscar y administrar los registros del sistema." },
-  { label: "Privacidad", text: "La política de privacidad todavía no está disponible en el sistema." },
+  { label: "Privacidad", text: "Los datos personales se tratan conforme a la Ley 1581 de 2012 únicamente para la gestión operativa del restaurante." },
   { label: "Términos de uso", text: "Los términos de uso todavía no están disponibles en el sistema." },
 ];
 

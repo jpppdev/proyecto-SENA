@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/shared";
 import { getMenu } from "@/features/menu/services/menuServices";
 import { generateExcelReport } from "@/features/order/reports/services/generateExcelReport";
-import { salesService } from "@/features/sales";
+import { InvoiceModal, salesService } from "@/features/sales";
 import {
   showConfirmDisableAlert,
   showDisableAlert,
@@ -51,6 +51,7 @@ export default function TablesPage() {
   const [editingTable, setEditingTable] = useState(null);
   const [paymentTable, setPaymentTable] = useState(null);
   const [isPaying, setIsPaying] = useState(false);
+  const [generatedInvoice, setGeneratedInvoice] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -151,15 +152,17 @@ export default function TablesPage() {
   async function handleConfirmPayment(paymentData) {
     setIsPaying(true);
     try {
-      await salesService.payAndReleaseTable(paymentData);
+      const result = await salesService.payAndReleaseTable(paymentData);
+      const invoice = result?.invoice || result?.sale || result;
       setPaymentTable(null);
+      setGeneratedInvoice(invoice);
       window.dispatchEvent(new CustomEvent("tables:updated"));
       window.dispatchEvent(new CustomEvent("orders:updated"));
       window.dispatchEvent(new CustomEvent("sales:updated"));
       await showSuccessAlert({
         title: "Pago registrado",
         text: `${paymentData.tableName} fue cobrada y liberada correctamente.`,
-        timer: 1500,
+        timer: 1400,
       });
     } catch (error) {
       await showErrorAlert({
@@ -300,6 +303,12 @@ export default function TablesPage() {
         isSubmitting={isPaying}
         onClose={() => setPaymentTable(null)}
         onConfirmPayment={handleConfirmPayment}
+      />
+
+      <InvoiceModal
+        isOpen={Boolean(generatedInvoice)}
+        invoice={generatedInvoice}
+        onClose={() => setGeneratedInvoice(null)}
       />
     </div>
   );

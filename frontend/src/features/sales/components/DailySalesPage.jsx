@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { DollarSign, Receipt, Banknote, CreditCard, Calendar } from "lucide-react";
-import { StatusBadge } from "@/shared";
+import { DollarSign, Receipt, Banknote, CreditCard, Calendar, FileText } from "lucide-react";
+import { Button, StatusBadge } from "@/shared";
 import { salesService } from "../services/salesService";
+import InvoiceModal from "./InvoiceModal";
 
 const formatCOP = (value) =>
   new Intl.NumberFormat("es-CO", {
@@ -20,6 +21,7 @@ export default function DailySalesPage() {
   const [selectedDate, setSelectedDate] = useState(getTodayISO);
   const [sales, setSales] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [selectedInvoice, setSelectedInvoice] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -55,7 +57,16 @@ export default function DailySalesPage() {
         const method = sale.paymentMethod || sale.metodo_pago;
         acc.total += amount;
         acc.count += 1;
-        if (method === "efectivo") {
+        if (Array.isArray(sale.payments) && sale.payments.length > 0) {
+          for (const p of sale.payments) {
+            const pAmount = Number(p.amount || 0);
+            if (p.method === "efectivo") {
+              acc.cash += pAmount;
+            } else {
+              acc.digital += pAmount;
+            }
+          }
+        } else if (method === "efectivo") {
           acc.cash += amount;
         } else {
           acc.digital += amount;
@@ -136,36 +147,44 @@ export default function DailySalesPage() {
           <table className="w-full text-left text-small">
             <thead className="border-b border-border-clear bg-surface-muted text-text-secondary">
               <tr>
+                <th className="px-4 py-3.5 font-heading">Factura</th>
                 <th className="px-4 py-3.5 font-heading">Hora</th>
                 <th className="px-4 py-3.5 font-heading">Mesa</th>
+                <th className="px-4 py-3.5 font-heading">Mesero</th>
                 <th className="px-4 py-3.5 font-heading">Método de pago</th>
                 <th className="px-4 py-3.5 font-heading">Productos</th>
                 <th className="px-4 py-3.5 text-right font-heading">Total</th>
+                <th className="px-4 py-3.5 text-right font-heading">Acciones</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border-clear">
               {loading ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-8 text-center text-text-secondary">
+                  <td colSpan={8} className="px-4 py-8 text-center text-text-secondary">
                     Cargando ventas del día...
                   </td>
                 </tr>
               ) : sales.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-8 text-center text-text-secondary">
+                  <td colSpan={8} className="px-4 py-8 text-center text-text-secondary">
                     Aún no se han registrado cierres de mesa en esta fecha.
                   </td>
                 </tr>
               ) : (
                 sales.map((sale) => {
-                  const createdAt = sale.createdAt || sale.created_at;
+                  const createdAt = sale.paidAt || sale.createdAt || sale.created_at;
                   const tableName = sale.tableName || sale.mesa_nombre || "Mesa";
+                  const waiterName = sale.waiterName || "Sin asignar";
                   const paymentMethod = sale.paymentMethod || sale.metodo_pago || "efectivo";
+                  const items = Array.isArray(sale.items) ? sale.items : [];
                   const itemsCount =
-                    sale.itemsCount ?? sale.items?.length ?? sale.detalles?.length ?? 0;
+                    sale.itemsCount ?? items.length ?? sale.detalles?.length ?? 0;
 
                   return (
                     <tr key={sale.id} className="hover:bg-surface-muted/60">
+                      <td className="px-4 py-3.5 font-heading text-text-brand">
+                        {sale.invoiceNumber || `FAC-${String(sale.id).padStart(5, "0")}`}
+                      </td>
                       <td className="px-4 py-3.5 text-text-secondary">
                         {createdAt
                           ? new Date(createdAt).toLocaleTimeString("es-CO", {
@@ -177,14 +196,32 @@ export default function DailySalesPage() {
                       <td className="px-4 py-3.5 font-medium-custom text-text-primary">
                         {tableName}
                       </td>
+                      <td className="px-4 py-3.5 text-text-secondary">
+                        {waiterName}
+                      </td>
                       <td className="px-4 py-3.5 capitalize">
-                        <StatusBadge status={paymentMethod} />
+                        <StatusBadge
+                          label={paymentMethod}
+                          tone={paymentMethod === "efectivo" ? "success" : "warning"}
+                          className="px-2.5 py-1 font-medium-custom capitalize"
+                        />
                       </td>
                       <td className="px-4 py-3.5 text-text-secondary">
                         {itemsCount} ítems
                       </td>
                       <td className="px-4 py-3.5 text-right font-heading text-text-primary">
                         {formatCOP(sale.total)}
+                      </td>
+                      <td className="px-4 py-3.5 text-right">
+                        <Button
+                          type="button"
+                          variant="tertiary"
+                          className="min-h-9 px-3 text-xs"
+                          onClick={() => setSelectedInvoice(sale)}
+                        >
+                          <FileText className="mr-1.5 size-3.5" aria-hidden="true" />
+                          Ver factura
+                        </Button>
                       </td>
                     </tr>
                   );
@@ -194,6 +231,12 @@ export default function DailySalesPage() {
           </table>
         </div>
       </div>
+
+      <InvoiceModal
+        isOpen={Boolean(selectedInvoice)}
+        invoice={selectedInvoice}
+        onClose={() => setSelectedInvoice(null)}
+      />
     </section>
   );
 }
