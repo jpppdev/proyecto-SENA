@@ -231,11 +231,10 @@ export default function OrderForm({ order }) {
   useEffect(() => {
     if (!isSuccess) return;
     const timeout = setTimeout(() => {
-      if (editing) navigate("/dashboard/orderList");
-      else navigate(-1);
+      navigate("/dashboard/tables");
     }, 2500);
     return () => clearTimeout(timeout);
-  }, [editing, isSuccess, navigate]);
+  }, [isSuccess, navigate]);
 
   return (
     <div className="@container relative mx-auto w-full max-w-[1680px] px-2 py-4 text-text-primary sm:p-4 lg:p-6">

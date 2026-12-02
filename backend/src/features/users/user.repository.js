@@ -32,6 +32,7 @@ export const userRepository = {
             isActive = true,
             isSuperuser = false,
             isSuperUser = false,
+            privacyAccepted = false,
         } = userData;
 
         const normalizedRole =
@@ -67,12 +68,15 @@ export const userRepository = {
                 user_avatar_url,
                 is_staff,
                 is_active,
-                is_superuser
+                is_superuser,
+                privacy_accepted,
+                privacy_accepted_at
             ) VALUES (
-                $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14
+                $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16
             ) RETURNING id_usuario AS id;
             `;
 
+            const accepted = Boolean(privacyAccepted);
             const fullValues = [
                 idRol,
                 userName,
@@ -88,6 +92,8 @@ export const userRepository = {
                 staffFlag,
                 Boolean(isActive),
                 isAdmin,
+                accepted,
+                accepted ? new Date() : null,
             ];
 
             const result = await pool.query(fullQuery, fullValues);
