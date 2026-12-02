@@ -42,7 +42,7 @@ const  router = createBrowserRouter([
 
     {
     path: "/privacy-policy",
-    element: <PrivacyPolicy />,
+    element: <DataProtectionNotice />,
     },
     {
     path: "/contact",
