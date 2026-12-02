@@ -1,20 +1,55 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { z } from "zod";
 import { Input, Button, Select, FileInput } from "@/shared";
+import { fileSchema } from "@/shared/schemas/fileSchema";
 import { getDocumentTypes } from "@/services/selectService";
-import { userSchema } from "../schemas/userSchema";
 import { getUserById, updateUser } from "../services/userServices";
 import { showSuccessAlert, showErrorAlert } from "@/shared/services/alertService";
 import { ArrowLeft, Check, User, UserCog } from "lucide-react";
 
-const userEditSchema = userSchema.partial({
-  userPassword: true,
-  userImage: true,
-  startDate: true,
-  userLastName: true,
-  isStaff: true,
-  isSuperUser: true,
-  privacyAccepted: true,
+const optionalEmail = z.preprocess(
+  (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+  z.string().email("Debe ingresar un email válido").optional()
+);
+
+const optionalText = (minLen, msg) =>
+  z.preprocess(
+    (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+    minLen ? z.string().min(minLen, msg).optional() : z.string().optional()
+  );
+
+const userEditSchema = z.object({
+  userName: optionalText(2, "El nombre debe tener al menos 2 caracteres"),
+  userLastName: z.string().optional(),
+  userEmail: optionalEmail,
+  businessEmail: optionalEmail,
+  userPhone: z.preprocess(
+    (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+    z.string().regex(/^\d{7,15}$/, "El teléfono debe tener entre 7 y 15 dígitos").optional()
+  ),
+  userDocumentTypes: z.string().optional(),
+  userDocumentNumber: optionalText(4, "El documento debe tener al menos 4 caracteres"),
+  startDate: z.string().optional(),
+  endDate: z.string().optional(),
+  address: z.string().optional(),
+  role: z.string().optional(),
+  userPassword: z.preprocess(
+    (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+    z
+      .string()
+      .min(8, "La contraseña debe tener al menos 8 caracteres")
+      .regex(/[A-Z]/, "Debe tener al menos una letra mayúscula")
+      .regex(/[a-z]/, "Debe tener al menos una letra minúscula")
+      .regex(/[0-9]/, "Debe tener al menos un número")
+      .regex(/[^A-Za-z0-9]/, "Debe tener al menos un carácter especial")
+      .optional()
+  ),
+  userImage: fileSchema.shape.files.optional(),
+  isActive: z.preprocess(
+    (value) => (value === "true" ? true : value === "false" ? false : value),
+    z.boolean().optional()
+  ),
 });
 
 export default function UserEditForm() {
@@ -85,15 +120,15 @@ export default function UserEditForm() {
     const dataToValidate = {
       ...formData,
       userName: formData.userName?.trim() || "",
+      userLastName: formData.userLastName?.trim() || "",
       userEmail: formData.userEmail?.trim() || "",
       userPhone: formData.userPhone?.trim() || "",
       userDocumentNumber: formData.userDocumentNumber?.trim() || "",
       businessEmail: formData.businessEmail?.trim() || "",
       userPassword: formData.userPassword?.trim() ? formData.userPassword : undefined,
       userImage: formData.userImage?.length > 0 ? formData.userImage : undefined,
-      startDate: formData.startDate?.trim() ? formData.startDate : undefined,
-      userLastName: formData.userLastName?.trim() ? formData.userLastName : undefined,
-      privacyAccepted: true,
+      startDate: formData.startDate?.trim() || "",
+      endDate: formData.endDate?.trim() || "",
     };
 
     const result = userEditSchema.safeParse(dataToValidate);
