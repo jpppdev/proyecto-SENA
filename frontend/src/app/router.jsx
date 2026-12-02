@@ -31,6 +31,7 @@ import { PermissionsPage } from "@/features/permissions";
 import { ProtectedRoute, PublicRoute, PermissionGuard } from "@/features/auth/components/ProtectedRoute";
 import PrivacyPolicy from "@/features/auth/components/PrivacyPolicy";
 import { DailySalesPage } from "@/features/sales";
+import { ContactPage } from "@/features/contact";
 
 
 const  router = createBrowserRouter([
@@ -42,7 +43,11 @@ const  router = createBrowserRouter([
     {
     path: "/privacy-policy",
     element: <PrivacyPolicy />,
-  },
+    },
+    {
+    path: "/contact",
+    element: <ContactPage />,
+    },
 
     // --- MÓDULO: AUTENTICACIÓN (solo accesible SIN sesión) ---
     {
