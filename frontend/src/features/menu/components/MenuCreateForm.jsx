@@ -82,7 +82,11 @@ export default function MenuCreateForm() {
       setTimeout(() => navigate(-1), 2500);
     } catch (error) {
       console.error("Error:", error.message);
-      alert(error.message);
+      await showErrorAlert({
+        title: "Error al crear plato",
+        text: error.message || "Ocurrió un problema al guardar el plato del menú.",
+        timer: 3000,
+      });
     } finally {
       setIsSubmitting(false);
     }

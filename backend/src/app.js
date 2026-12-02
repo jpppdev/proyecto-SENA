@@ -40,7 +40,7 @@ app.use(cors({ origin: [
 
 // Middleware para parsear el cuerpo de las peticiones como JSON
 //Sin este middleware, req, body, seria undefined
-app.use(express.json({ limit: "15mb" }));
+app.use(express.json({ limit: "25mb" }));
 
 // Servir archivos de imágenes guardados en backend/uploads
 app.use("/uploads", express.static(path.resolve(__dirname, "../uploads")));

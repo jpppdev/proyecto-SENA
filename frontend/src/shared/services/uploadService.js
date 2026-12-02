@@ -13,7 +13,7 @@ function readFileAsDataUrl(file) {
  * Sube un archivo File al backend (POST /api/uploads/:module) y devuelve la URL pública.
  */
 export async function uploadImage(file, moduleName) {
-  const token = sessionStorage.getItem("token");
+  const token = sessionStorage.getItem("token") || localStorage.getItem("token");
   const dataBase64 = await readFileAsDataUrl(file);
 
   const headers = {
