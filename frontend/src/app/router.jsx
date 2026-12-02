@@ -29,7 +29,9 @@ import ProviderEditForm from "../features/provider/components/ProviderEditForm";
 import { AdminHomePage } from "../features/home";
 import { PermissionsPage } from "@/features/permissions";
 import { ProtectedRoute, PublicRoute, PermissionGuard } from "@/features/auth/components/ProtectedRoute";
-import PrivacyPolicy from "@/features/auth/components/PrivacyPolicy";
+import DataProtectionNotice from "@/features/auth/components/DataProtectionNotice";
+import { DailySalesPage } from "@/features/sales";
+import { ContactPage } from "@/features/contact";
 
 
 const  router = createBrowserRouter([
@@ -40,8 +42,12 @@ const  router = createBrowserRouter([
 
     {
     path: "/privacy-policy",
-    element: <PrivacyPolicy />,
-  },
+    element: <DataProtectionNotice />,
+    },
+    {
+    path: "/contact",
+    element: <ContactPage />,
+    },
 
     // --- MÓDULO: AUTENTICACIÓN (solo accesible SIN sesión) ---
     {
@@ -195,6 +201,12 @@ const  router = createBrowserRouter([
                     { path: "menuList", element: <MenuListPage /> },
                     { path: "ViewMenu/:id", element: <ViewMenu /> },
                 ],
+            },
+            {
+            element: <PermissionGuard module="orders" action="view" />,
+            children: [
+                { path: "dailySales", element: <DailySalesPage /> },
+            ],
             },
             {
                 element: <PermissionGuard module="menu" action="create" />,

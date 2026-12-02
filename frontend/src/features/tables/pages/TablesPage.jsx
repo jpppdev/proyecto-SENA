@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/shared";
 import { getMenu } from "@/features/menu/services/menuServices";
 import { generateExcelReport } from "@/features/order/reports/services/generateExcelReport";
+import { InvoiceModal, salesService } from "@/features/sales";
 import {
   showConfirmDisableAlert,
   showDisableAlert,
@@ -10,6 +11,7 @@ import {
 } from "@/shared/services/alertService";
 import TableDetails from "../components/TableDetails";
 import TableFormModal from "../components/TableFormModal";
+import TablePaymentModal from "../components/TablePaymentModal";
 import TablesGrid from "../components/TablesGrid";
 import { TablesFilters, TablesHeader, TablesStats } from "../components/TablesOverview";
 import { panelClass, tableStatuses } from "../components/tableStyles";
@@ -24,6 +26,19 @@ import {
 
 const initialFilters = { status: "", zone: "", query: "" };
 
+function getTableOrderItems(table) {
+  if (!table?.activeOrders?.length) return [];
+  return table.activeOrders.flatMap((order) => {
+    const rawItems = order.items ?? order.details ?? order.products ?? [];
+    return rawItems.map((item) => ({
+      id: item.id ?? item.menuId,
+      name: item.name ?? item.menuName ?? item.productName ?? "Producto",
+      price: Number(item.price ?? item.unitPrice ?? 0),
+      quantity: Number(item.quantity ?? 1),
+    }));
+  });
+}
+
 export default function TablesPage() {
   const [data, setData] = useState(null);
   const [attempt, setAttempt] = useState(0);
@@ -34,6 +49,9 @@ export default function TablesPage() {
   const [selectedNumber, setSelectedNumber] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingTable, setEditingTable] = useState(null);
+  const [paymentTable, setPaymentTable] = useState(null);
+  const [isPaying, setIsPaying] = useState(false);
+  const [generatedInvoice, setGeneratedInvoice] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -128,6 +146,32 @@ export default function TablesPage() {
         timer: 2500,
       });
       throw error;
+    }
+  }
+
+  async function handleConfirmPayment(paymentData) {
+    setIsPaying(true);
+    try {
+      const result = await salesService.payAndReleaseTable(paymentData);
+      const invoice = result?.invoice || result?.sale || result;
+      setPaymentTable(null);
+      setGeneratedInvoice(invoice);
+      window.dispatchEvent(new CustomEvent("tables:updated"));
+      window.dispatchEvent(new CustomEvent("orders:updated"));
+      window.dispatchEvent(new CustomEvent("sales:updated"));
+      await showSuccessAlert({
+        title: "Pago registrado",
+        text: `${paymentData.tableName} fue cobrada y liberada correctamente.`,
+        timer: 1400,
+      });
+    } catch (error) {
+      await showErrorAlert({
+        title: "Error al cobrar",
+        text: error.message || "No se pudo procesar el pago de la mesa.",
+        timer: 2500,
+      });
+    } finally {
+      setIsPaying(false);
     }
   }
 
@@ -240,6 +284,7 @@ export default function TablesPage() {
             canManage={userContext.isAdmin}
             onEdit={openEditModal}
             onRelease={handleReleaseTable}
+            onPay={setPaymentTable}
           />
         </div>
       )}
@@ -249,6 +294,21 @@ export default function TablesPage() {
         onClose={() => setIsModalOpen(false)}
         onSubmit={handleSaveTable}
         initialTable={editingTable}
+      />
+
+      <TablePaymentModal
+        isOpen={Boolean(paymentTable)}
+        table={paymentTable}
+        orderItems={getTableOrderItems(paymentTable)}
+        isSubmitting={isPaying}
+        onClose={() => setPaymentTable(null)}
+        onConfirmPayment={handleConfirmPayment}
+      />
+
+      <InvoiceModal
+        isOpen={Boolean(generatedInvoice)}
+        invoice={generatedInvoice}
+        onClose={() => setGeneratedInvoice(null)}
       />
     </div>
   );

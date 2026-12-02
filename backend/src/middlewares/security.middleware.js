@@ -68,8 +68,16 @@ export function sqlInjectionGuard(req, res, next) {
     }
   }
 
-  // 2. Inspeccionar query, params y body en busca de patrones de inyección SQL
+  // 2. Inspeccionar URL, query, params y body en busca de patrones de inyección SQL
+  let decodedUrl = "";
+  try {
+    decodedUrl = decodeURIComponent(req.originalUrl || req.url || "");
+  } catch {
+    decodedUrl = String(req.originalUrl || req.url || "");
+  }
+
   if (
+    hasSqlInjectionPattern(decodedUrl) ||
     inspectObject(req.query) ||
     inspectObject(req.params) ||
     inspectObject(req.body)

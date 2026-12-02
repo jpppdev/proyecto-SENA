@@ -5,6 +5,7 @@ import {
   Utensils,
   ClipboardList,
   Package,
+  Receipt,
 } from "lucide-react";
 import { usePermissions } from "@/features/permissions";
 
@@ -35,6 +36,12 @@ export default function Sidebar({ collapsed = false }) {
       name: "Órdenes",
       path: "/dashboard/orderList",
       icon: ClipboardList,
+    },
+    {
+    id: "orders",
+    name: "Ventas del día",
+    path: "/dashboard/dailySales",
+    icon: Receipt,
     },
     {
       id: "inventory",

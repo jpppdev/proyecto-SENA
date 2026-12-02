@@ -94,8 +94,14 @@ async function initDatabaseTables() {
                 is_staff BOOLEAN DEFAULT FALSE,
                 is_active BOOLEAN DEFAULT TRUE,
                 is_superuser BOOLEAN DEFAULT FALSE,
+                privacy_accepted BOOLEAN DEFAULT FALSE,
+                privacy_accepted_at TIMESTAMP,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             );
+
+            ALTER TABLE usuarios
+                ADD COLUMN IF NOT EXISTS privacy_accepted BOOLEAN DEFAULT FALSE,
+                ADD COLUMN IF NOT EXISTS privacy_accepted_at TIMESTAMP;
 
             CREATE TABLE IF NOT EXISTS password_reset_tokens (
                 id_token SERIAL PRIMARY KEY,
@@ -206,6 +212,25 @@ async function initDatabaseTables() {
                 unit_price DECIMAL(10, 2) NOT NULL,
                 subtotal DECIMAL(10, 2) NOT NULL,
                 notes TEXT
+            );
+
+            CREATE TABLE IF NOT EXISTS sales (
+                id_sale SERIAL PRIMARY KEY,
+                invoice_number VARCHAR(30) UNIQUE NOT NULL,
+                id_table INT REFERENCES dining_tables(id_table) ON DELETE SET NULL,
+                table_number INT,
+                table_name VARCHAR(100) NOT NULL,
+                order_ids JSONB DEFAULT '[]'::jsonb,
+                waiter_id INT REFERENCES usuarios(id_usuario) ON DELETE SET NULL,
+                waiter_name VARCHAR(200) NOT NULL DEFAULT 'Sin asignar',
+                customer_name VARCHAR(150) NOT NULL DEFAULT 'Cliente general',
+                payment_method VARCHAR(50) NOT NULL,
+                payments JSONB NOT NULL DEFAULT '[]'::jsonb,
+                items JSONB NOT NULL DEFAULT '[]'::jsonb,
+                total_amount DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+                received_amount DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+                change_amount DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+                paid_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
             );
         `);
 

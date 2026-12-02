@@ -22,6 +22,7 @@ import productRoutes from "./features/products/product.routes.js";
 import permissionRoutes from "./features/permissions/permission.routes.js";
 import tableRoutes from "./features/tables/table.routes.js";
 import uploadRoutes from "./features/uploads/upload.routes.js";
+import saleRoutes from "./features/sales/sale.routes.js";
 import { authenticateToken } from "./middlewares/auth.middleware.js";
 import { sqlInjectionGuard } from "./middlewares/security.middleware.js";
 
@@ -52,14 +53,15 @@ app.use(sqlInjectionGuard);
 //Ejemplo final: POST http://localhost:4000/api/users
 app.use("/api/users", authenticateToken, userRoutes);
 app.use("/api/auth", authRoutes);
-app.use("/api/orders", orderRoutes);
-app.use("/api/providers", providerRoutes);
-app.use("/api/inventory", inventoryRoutes);
-app.use("/api/menu", menuRoutes);
-app.use("/api/products", productRoutes);
+app.use("/api/orders", authenticateToken, orderRoutes);
+app.use("/api/providers", authenticateToken, providerRoutes);
+app.use("/api/inventory", authenticateToken, inventoryRoutes);
+app.use("/api/menu", authenticateToken, menuRoutes);
+app.use("/api/products", authenticateToken, productRoutes);
 app.use("/api/permissions", authenticateToken, permissionRoutes);
 app.use("/api/tables", authenticateToken, tableRoutes);
 app.use("/api/uploads", authenticateToken, uploadRoutes);
+app.use("/api/sales", authenticateToken, saleRoutes);
 
 // Exportamos la aplicacion configurada
 // EL arranque del servidor se hace en server.js

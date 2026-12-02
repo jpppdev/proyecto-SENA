@@ -134,8 +134,7 @@ export default function Navbar() {
 
             <li>
               <Link
-                to="/dashboard"
-                onClick={handleContactClick}
+                to="/contact"
                 className={navLinkClass}
               >
                 Contacto
