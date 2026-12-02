@@ -7,6 +7,7 @@ import {
   Sun,
   Moon,
   ChevronDown,
+  Menu,
 } from "lucide-react";
 import {
   IconButton,
@@ -86,7 +87,7 @@ export default function Navbar() {
     <nav aria-label="Navegación superior" className="relative z-50 w-full bg-(image:--semantic-nav-background) text-nav-text">
       <div className="mx-auto max-w-[1600px] px-3 sm:px-6 lg:px-8">
         <div className="flex h-[72px] items-center justify-between gap-2 sm:gap-4">
-          <div className="flex h-full w-[104px] shrink-0 items-center overflow-hidden sm:w-44">
+          <div className="flex h-full w-[104px] min-w-0 items-center overflow-hidden sm:w-44 sm:shrink-0">
             <img
               src={logo}
               alt="Restaurante Aurum"
@@ -143,8 +144,39 @@ export default function Navbar() {
           </ul>
 
           {/* Botones de acciones */}
-          <div className="flex shrink-0 items-center gap-2 sm:gap-5">
-            <div className="flex h-[60px] items-center gap-1 border-x border-nav-border px-2 sm:gap-[26px] sm:px-5">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-5">
+            <Dropdown className="xl:hidden">
+              <DropdownTrigger>
+                <button
+                  type="button"
+                  aria-label="Abrir menú de navegación"
+                  className="inline-flex size-11 items-center justify-center rounded-full text-nav-text focus-visible:outline-2 focus-visible:outline-focus-ring"
+                >
+                  <Menu size={24} aria-hidden="true" />
+                </button>
+              </DropdownTrigger>
+
+              <DropdownContent className="left-0 border-menu-border bg-menu-background! text-nav-text!">
+                <DropdownItem asChild>
+                  <Link to="/dashboard/Dishes">Platillos</Link>
+                </DropdownItem>
+                <DropdownItem asChild>
+                  <Link to="/dashboard/tables">Mesas</Link>
+                </DropdownItem>
+                {canViewOrders && (
+                  <DropdownItem asChild>
+                    <Link to="/dashboard/orders">Órdenes</Link>
+                  </DropdownItem>
+                )}
+                {isAdmin && (
+                  <DropdownItem asChild>
+                    <Link to="/dashboard/home">Panel</Link>
+                  </DropdownItem>
+                )}
+              </DropdownContent>
+            </Dropdown>
+
+            <div className="flex h-[60px] items-center gap-1 border-x border-nav-border px-1 sm:gap-[26px] sm:px-5">
               {/* Modo claro y oscuro */}
               <IconButton
                 aria-pressed={darkMode}
@@ -186,20 +218,6 @@ export default function Navbar() {
               </DropdownTrigger>
 
               <DropdownContent className="right-0 border-menu-border bg-menu-background! text-nav-text! [&_button:hover]:bg-menu-hover">
-
-                {canViewOrders && (
-                  <DropdownItem asChild className="xl:hidden!">
-                    <Link to="/dashboard/orders">Órdenes</Link>
-                  </DropdownItem>
-                )}
-
-                <DropdownItem asChild className="xl:hidden!">
-                  <Link to="/dashboard/Dishes">Platillos</Link>
-                </DropdownItem>
-
-                <DropdownItem asChild className="xl:hidden!">
-                  <Link to="/dashboard/tables">Mesas</Link>
-                </DropdownItem>
 
                 {Number.isSafeInteger(userId) && userId > 0 && (
                   <DropdownItem asChild>
