@@ -13,6 +13,7 @@ export default function MenuEditForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [errors, setErrors] = useState({});
+  const [existingImage, setExistingImage] = useState("");
 
   const [formData, setFormData] = useState({
     menuName: "",
@@ -41,6 +42,11 @@ export default function MenuEditForm() {
     getMenuById(id)
       .then((dish) => {
         if (dish) {
+          setExistingImage(
+            dish.menuImage && !dish.menuImage.includes("via.placeholder.com")
+              ? dish.menuImage
+              : ""
+          );
           setFormData({
             menuName: dish.menuName || "",
             category: dish.category || "Bebidas Calientes",
@@ -139,8 +145,17 @@ export default function MenuEditForm() {
             <div className={`h-24 w-24 rounded-[1.75rem] rotate-3 bg-brand flex items-center justify-center text-text-success shadow-lg overflow-hidden [&_.border-dashed]:!border-transparent [&_.text-info-link]:!hidden ${formData.menuImage?.length > 0 ? "[&>div>div:last-child]:!hidden" : ""}`}>
               {(!formData.menuImage || formData.menuImage.length === 0) && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-10 -rotate-3">
-                  <Coffee className="w-8 h-8 opacity-80" />
-                  <span className="text-[10px] font-bold mt-1 opacity-80">Cambiar Foto</span>
+                  {existingImage ? (
+                    <>
+                      <img src={existingImage} alt="Foto actual" className="h-full w-full object-cover opacity-80" />
+                      <span className="absolute bottom-1 rounded bg-black/60 px-1.5 py-0.5 text-[9px] font-bold text-white">Cambiar</span>
+                    </>
+                  ) : (
+                    <>
+                      <Coffee className="w-8 h-8 opacity-80" />
+                      <span className="text-[10px] font-bold mt-1 opacity-80">Cambiar Foto</span>
+                    </>
+                  )}
                 </div>
               )}
               <div className="absolute inset-0 z-0 flex items-center justify-center -rotate-3 scale-[1.35]">

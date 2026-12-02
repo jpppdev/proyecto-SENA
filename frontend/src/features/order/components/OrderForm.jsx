@@ -187,7 +187,11 @@ export default function OrderForm({ order }) {
     }
 
     if (orderItems.length === 0) {
-      alert("Debes agregar al menos un producto a la orden.");
+      await showErrorAlert({
+        title: "Orden vacía",
+        text: "Debes agregar al menos un producto a la orden.",
+        timer: 2500,
+      });
       return;
     }
 
@@ -222,7 +226,11 @@ export default function OrderForm({ order }) {
         return;
       }
       console.error("Error:", error.message);
-      alert(error.message);
+      await showErrorAlert({
+        title: editing ? "Error al actualizar orden" : "Error al crear orden",
+        text: error.message || "No se pudo guardar la orden.",
+        timer: 3000,
+      });
     } finally {
       setIsSubmitting(false);
     }
