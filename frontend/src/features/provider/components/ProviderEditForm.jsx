@@ -13,6 +13,7 @@ export default function ProviderEditForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [errors, setErrors] = useState({});
+  const [existingImage, setExistingImage] = useState("");
 
   const [formData, setFormData] = useState({
     documentType: "NIT",
@@ -49,6 +50,7 @@ export default function ProviderEditForm() {
         if (supplier) {
           const cleanDocNum = String(supplier.documentNumber || "").replace(/\D/g, "") || "00000";
           const cleanPhone = String(supplier.phone || "").replace(/\D/g, "");
+          setExistingImage(supplier.supplierImage || "");
           setFormData({
             documentType: supplier.documentType || "NIT",
             documentNumber: cleanDocNum,
@@ -148,8 +150,17 @@ export default function ProviderEditForm() {
             <div className={`h-24 w-24 rounded-[1.75rem] rotate-3 bg-brand flex items-center justify-center text-text-success shadow-lg overflow-hidden [&_.border-dashed]:!border-transparent [&_.text-info-link]:!hidden ${formData.providerImage?.length > 0 ? "[&>div>div:last-child]:!hidden" : ""}`}>
               {(!formData.providerImage || formData.providerImage.length === 0) && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-10 -rotate-3">
-                  <Store className="w-8 h-8 opacity-80" />
-                  <span className="text-[10px] font-bold mt-1 opacity-80">Cambiar Logo</span>
+                  {existingImage ? (
+                    <>
+                      <img src={existingImage} alt="Logo actual" className="h-full w-full object-cover opacity-80" />
+                      <span className="absolute bottom-1 rounded bg-black/60 px-1.5 py-0.5 text-[9px] font-bold text-white">Cambiar</span>
+                    </>
+                  ) : (
+                    <>
+                      <Store className="w-8 h-8 opacity-80" />
+                      <span className="text-[10px] font-bold mt-1 opacity-80">Cambiar Logo</span>
+                    </>
+                  )}
                 </div>
               )}
               <div className="absolute inset-0 z-0 flex items-center justify-center -rotate-3 scale-[1.35]">

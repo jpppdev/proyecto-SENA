@@ -4,7 +4,7 @@ import { inventorySchema } from "../schemas/InventorySchema";
 import { createInventory } from "../services/inventoryServices";
 import { Input, Button, Select } from "@/shared";
 import { ArrowLeft, Box, ClipboardList, Store, FileText, Check, Plus } from "lucide-react";
-import { showErrorAlert } from "@/shared/services/alertService";
+import { showErrorAlert, showSuccessAlert } from "@/shared/services/alertService";
 
 const CardSection = ({ icon, title, children }) => (
   <div className="bg-background-div/60 backdrop-blur-md rounded-3xl p-6 shadow-sm border border-border/50 flex flex-col gap-5">
@@ -93,11 +93,19 @@ export default function InventoryCreateForm() {
       const response = await createInventory(result.data);
       console.log("Producto creado:", response);
 
-      alert("Producto creado exitosamente");
+      await showSuccessAlert({
+        title: "Producto creado",
+        text: "El producto de inventario fue registrado correctamente.",
+        timer: 2000,
+      });
       navigate(-1);
     } catch (error) {
       console.error("Error:", error.message);
-      alert(error.message);
+      await showErrorAlert({
+        title: "Error al crear producto",
+        text: error.message || "No se pudo crear el producto en inventario.",
+        timer: 3000,
+      });
     } finally {
       setIsSubmitting(false);
     }

@@ -13,10 +13,15 @@ const ALLOWED_MODULES = new Set(["users", "menu", "providers", "inventory"]);
 const MIME_TO_EXT = {
   "image/jpeg": ".jpg",
   "image/jpg": ".jpg",
+  "image/pjpeg": ".jpg",
   "image/png": ".png",
+  "image/x-png": ".png",
   "image/webp": ".webp",
   "image/gif": ".gif",
+  "image/avif": ".avif",
+  "image/bmp": ".bmp",
 };
+const ALLOWED_EXTENSIONS = new Set([".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif", ".bmp"]);
 const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB
 
 const router = Router();
@@ -28,7 +33,7 @@ router.post("/:module", async (req, res) => {
       return res.status(400).json({ error: "Módulo de carga no permitido." });
     }
 
-    const { mimeType = "", dataBase64 = "" } = req.body || {};
+    const { fileName = "", mimeType = "", dataBase64 = "" } = req.body || {};
     let resolvedMime = String(mimeType).trim().toLowerCase();
     let base64Payload = String(dataBase64).trim();
 
@@ -38,7 +43,10 @@ router.post("/:module", async (req, res) => {
       base64Payload = dataUrlMatch[2];
     }
 
-    const ext = MIME_TO_EXT[resolvedMime];
+    const rawFileExt = path.extname(String(fileName)).toLowerCase();
+    const ext =
+      MIME_TO_EXT[resolvedMime] ||
+      (ALLOWED_EXTENSIONS.has(rawFileExt) ? (rawFileExt === ".jpeg" ? ".jpg" : rawFileExt) : null);
     if (!ext) {
       return res.status(400).json({
         error: "Formato de imagen no permitido. Usa JPG, PNG, WEBP o GIF.",

@@ -14,6 +14,7 @@ const userEditSchema = userSchema.partial({
   userLastName: true,
   isStaff: true,
   isSuperUser: true,
+  privacyAccepted: true,
 });
 
 export default function UserEditForm() {
@@ -24,6 +25,7 @@ export default function UserEditForm() {
   const [isSuccess, setIsSuccess] = useState(false);
   const [errors, setErrors] = useState({});
   const [documentTypes, setDocumentTypes] = useState([]);
+  const [existingAvatar, setExistingAvatar] = useState("");
 
   const [formData, setFormData] = useState({
     userName: "",
@@ -48,6 +50,7 @@ export default function UserEditForm() {
     getUserById(id)
       .then((userToEdit) => {
         if (userToEdit) {
+          setExistingAvatar(userToEdit.userImage || "");
           setFormData((prev) => ({
             ...prev,
             userName: userToEdit.userName || "",
@@ -81,10 +84,16 @@ export default function UserEditForm() {
 
     const dataToValidate = {
       ...formData,
+      userName: formData.userName?.trim() || "",
+      userEmail: formData.userEmail?.trim() || "",
+      userPhone: formData.userPhone?.trim() || "",
+      userDocumentNumber: formData.userDocumentNumber?.trim() || "",
+      businessEmail: formData.businessEmail?.trim() || "",
       userPassword: formData.userPassword?.trim() ? formData.userPassword : undefined,
       userImage: formData.userImage?.length > 0 ? formData.userImage : undefined,
       startDate: formData.startDate?.trim() ? formData.startDate : undefined,
       userLastName: formData.userLastName?.trim() ? formData.userLastName : undefined,
+      privacyAccepted: true,
     };
 
     const result = userEditSchema.safeParse(dataToValidate);
@@ -152,8 +161,17 @@ export default function UserEditForm() {
             <div className={`h-24 w-24 rounded-[1.75rem] rotate-3 bg-brand flex items-center justify-center text-text-success shadow-lg overflow-hidden [&_.border-dashed]:!border-transparent [&_.text-info-link]:!hidden ${formData.userImage?.length > 0 ? "[&>div>div:last-child]:!hidden" : ""}`}>
               {(!formData.userImage || formData.userImage.length === 0) && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-10 -rotate-3">
-                  <User className="w-8 h-8 opacity-80" />
-                  <span className="text-[10px] font-bold mt-1 opacity-80">Cambiar Foto</span>
+                  {existingAvatar ? (
+                    <>
+                      <img src={existingAvatar} alt="Foto actual" className="h-full w-full object-cover opacity-80" />
+                      <span className="absolute bottom-1 rounded bg-black/60 px-1.5 py-0.5 text-[9px] font-bold text-white">Cambiar</span>
+                    </>
+                  ) : (
+                    <>
+                      <User className="w-8 h-8 opacity-80" />
+                      <span className="text-[10px] font-bold mt-1 opacity-80">Cambiar Foto</span>
+                    </>
+                  )}
                 </div>
               )}
               <div className="absolute inset-0 z-0 flex items-center justify-center -rotate-3 scale-[1.35]">

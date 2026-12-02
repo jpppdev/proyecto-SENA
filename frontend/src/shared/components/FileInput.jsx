@@ -34,16 +34,14 @@ export default function FileInput({
     };
   }, [previews]);
 
-  // Normaliza FileList, simula async y limita a 12
-  const handleFiles = async (files) => {
+  // Normaliza FileList y limita a 12
+  const handleFiles = (files) => {
+    const list = Array.from(files || []).filter(Boolean);
+    if (list.length === 0) return;
+
     setIsLoading(true);
-
-    const list = Array.from(files);
-    await new Promise((r) => setTimeout(r, 500));
-
     const data = multiple ? [...value, ...list] : [list[0]];
     onChange(data.slice(0, 12));
-
     setIsLoading(false);
   };
 
@@ -85,10 +83,14 @@ export default function FileInput({
 
           {/* Acciones hover: reorder visual + eliminar */}
           <div className="absolute top-1 right-1 flex flex-col gap-1 opacity-0 group-hover:opacity-100">
-            <button className="w-7 h-7 bg-file-action rounded-full text-file-action-text text-xs">
+            <button
+              type="button"
+              className="w-7 h-7 bg-file-action rounded-full text-file-action-text text-xs"
+            >
               ↕
             </button>
             <button
+              type="button"
               onClick={() => remove(i)}
               className="w-7 h-7 bg-file-action rounded-full text-file-action-text text-xs"
             >
