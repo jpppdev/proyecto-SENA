@@ -1,2 +1,2 @@
-export { default as ContactPage } from "./components/ContactPage";
+export { default as SupportModal } from "./components/SupportModal";
 export { contactService } from "./services/contactService";

@@ -23,6 +23,7 @@ import { showErrorAlert, showDeleteAlert } from "@/shared/services/alertService"
 import { logout } from "@/features/auth/schemas/logoutService";
 import { readSessionPayload } from "@/features/auth/session";
 import { usePermissions } from "@/features/permissions";
+import { SupportModal } from "@/features/contact";
 
 const navLinkClass = "text-sm font-semibold text-nav-text transition-colors hover:text-brand-accent";
 
@@ -35,6 +36,7 @@ export default function Navbar() {
   const [darkMode, setDarkMode] = useState(
     document.documentElement.classList.contains("dark")
   );
+  const [showSupportModal, setShowSupportModal] = useState(false);
 
   const handleContactClick = (e) => {
     e.preventDefault();
@@ -134,12 +136,13 @@ export default function Navbar() {
             </li>
 
             <li>
-              <Link
-                to="/contact"
-                className={navLinkClass}
+              <button
+                type="button"
+                onClick={() => setShowSupportModal(true)}
+                className={`${navLinkClass} cursor-pointer`}
               >
-                Contacto
-              </Link>
+                Soporte técnico
+              </button>
             </li>
           </ul>
 
@@ -242,6 +245,11 @@ export default function Navbar() {
           </div>
         </div>
       </div>
+
+      <SupportModal
+        isOpen={showSupportModal}
+        onClose={() => setShowSupportModal(false)}
+      />
     </nav>
   );
 }
