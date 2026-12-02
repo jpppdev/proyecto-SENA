@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
 import { Input, Button, Select, FileInput } from "@/shared";
 import { getDocumentTypes } from "@/services/selectService";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { userSchema } from "../schemas/userSchema";
 import { createUser } from "../services/userServices";
-import { ArrowLeft, User } from "lucide-react";
+import { ArrowLeft, ShieldCheck, User } from "lucide-react";
 import { showSuccessAlert, showErrorAlert, showCancelAlert } from "@/shared/services/alertService";
 
 export default function UserRegisterForm() {
@@ -37,6 +37,7 @@ export default function UserRegisterForm() {
     isStaff: false,
     isActive: true,
     isSuperUser: false,
+    privacyAccepted: false,
   });
 
   // Estado para los tipos de documento
@@ -239,6 +240,45 @@ export default function UserRegisterForm() {
               <Input variant="primary" size="md" label="Contraseña" htmlFor="userPassword" name="userPassword" type="password" value={formData.userPassword} onChange={handleChange} error={errors.userPassword} placeholder="Mínimo 8 caracteres" />
             </div>
 
+          </div>
+
+          {/* AUTORIZACIÓN DE TRATAMIENTO DE DATOS */}
+          <div className="mt-6 rounded-2xl border border-border-clear bg-surface-muted/40 p-4">
+            <label
+              htmlFor="privacyAccepted"
+              className="flex cursor-pointer items-start gap-3 text-small text-text-primary"
+            >
+              <input
+                id="privacyAccepted"
+                name="privacyAccepted"
+                type="checkbox"
+                checked={formData.privacyAccepted}
+                onChange={handleChange}
+                className="mt-1 size-4 shrink-0 accent-brand"
+              />
+              <span className="leading-relaxed">
+                <ShieldCheck
+                  size={16}
+                  aria-hidden="true"
+                  className="mr-1.5 inline-block text-text-brand"
+                />
+                Autorizo de manera previa, expresa e informada el tratamiento de mis datos personales conforme a la{" "}
+                <Link
+                  to="/tratamiento-datos"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-text-brand underline hover:opacity-80"
+                >
+                  Política de Privacidad y Tratamiento de Datos (Ley 1581 de 2012)
+                </Link>
+                .
+              </span>
+            </label>
+            {errors.privacyAccepted && (
+              <p className="mt-2 text-xs font-medium text-danger" role="alert">
+                {errors.privacyAccepted}
+              </p>
+            )}
           </div>
 
           {/* FOOTER */}

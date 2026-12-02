@@ -69,4 +69,10 @@ export const userSchema = z.object({
         (value) => (value === "true" ? true : value === "false" ? false : value),
         z.boolean()
     ),
+
+    privacyAccepted: z
+        .boolean()
+        .refine((value) => value === true, {
+            message: "Debes aceptar la política de privacidad y tratamiento de datos personales.",
+        }),
 });
