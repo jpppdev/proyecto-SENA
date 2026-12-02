@@ -165,6 +165,12 @@ function Login() {
             >
               Política de privacidad y tratamiento de datos
             </Link>
+            <Link
+                className="ml-4 inline-flex min-h-11 items-center text-small text-text-secondary hover:text-text-brand hover:underline focus-visible:outline-2 focus-visible:outline-focus-ring"
+                to="/contact"
+              >
+                Contacto
+              </Link>
           </div>
         </form>
 
