@@ -3,6 +3,7 @@
 // y mantener el archivo principal de la app limpio.
 
 import { Router } from "express";
+import { requirePermission } from "../../middlewares/permission.middleware.js";
 
 // Importamos el controller de inventario
 // El router nunca implementa logica,
@@ -18,30 +19,37 @@ const router = Router();
 // Express ejecuta el metodo create del controller.
 router.post(
     "/", 
+    requirePermission("inventory", "create"),
     inventoryController.create
 );
 router.get(
     "/",
+    requirePermission("inventory", "view"),
     inventoryController.getAll
 );
 router.get(
     "/:id",
+    requirePermission("inventory", "view"),
     inventoryController.getById
 );
 router.put(
     "/:id",
+    requirePermission("inventory", "edit"),
     inventoryController.update
 );
 router.patch(
     "/:id/status",
+    requirePermission("inventory", "edit"),
     inventoryController.updateStatus
 );
 router.patch(
     "/:id/disable",
+    requirePermission("inventory", "delete"),
     inventoryController.disable
 );
 router.delete(
     "/:id",
+    requirePermission("inventory", "delete"),
     inventoryController.disable
 );
 

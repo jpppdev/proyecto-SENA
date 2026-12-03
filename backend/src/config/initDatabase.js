@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import bcrypt from "bcrypt";
 import { pool } from "./db.js";
 
 export async function initDatabaseTables(databasePool = pool) {
@@ -93,6 +94,35 @@ export async function initDatabaseTables(databasePool = pool) {
             await client.query(await readFile(new URL(`../../database/migrations/${filename}`, import.meta.url), "utf8"));
         }
         await client.query("ALTER TABLE order_details ADD COLUMN IF NOT EXISTS notes TEXT");
+        await client.query(`
+            ALTER TABLE inventory ADD COLUMN IF NOT EXISTS expiration_date DATE,
+                ADD COLUMN IF NOT EXISTS is_damaged BOOLEAN NOT NULL DEFAULT FALSE;
+            ALTER TABLE orders ADD COLUMN IF NOT EXISTS stock_shortage TEXT[],
+                ADD COLUMN IF NOT EXISTS status_changed_at TIMESTAMP,
+                ADD COLUMN IF NOT EXISTS inventory_consumed_at TIMESTAMPTZ;
+            CREATE TABLE IF NOT EXISTS login_attempts (
+                account_email TEXT PRIMARY KEY,
+                failed_attempts INTEGER NOT NULL DEFAULT 0,
+                blocked_until TIMESTAMPTZ
+            );
+            ALTER TABLE login_attempts ADD COLUMN IF NOT EXISTS recent_failures INTEGER NOT NULL DEFAULT 0,
+                ADD COLUMN IF NOT EXISTS failure_window_started_at TIMESTAMPTZ;
+            CREATE TABLE IF NOT EXISTS notification_history (
+                id BIGSERIAL PRIMARY KEY,
+                id_usuario INT NOT NULL REFERENCES usuarios(id_usuario) ON DELETE CASCADE,
+                kind TEXT NOT NULL,
+                count INT NOT NULL,
+                reference INT,
+                detail TEXT,
+                snapshot_key TEXT NOT NULL,
+                first_seen_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                resolved_at TIMESTAMPTZ,
+                read_at TIMESTAMPTZ
+            );
+            CREATE UNIQUE INDEX IF NOT EXISTS notification_history_active
+                ON notification_history (id_usuario, snapshot_key) WHERE resolved_at IS NULL;
+            CREATE INDEX IF NOT EXISTS notification_history_recent ON notification_history (id_usuario, id DESC);
+        `);
 
         // Si las tablas estan vacias, insertamos datos iniciales para los listados
         const { rows: supCount } = await client.query(`SELECT COUNT(*)::INT AS count FROM suppliers`);
@@ -149,21 +179,6 @@ export async function initDatabaseTables(databasePool = pool) {
             `);
         }
 
-        const { rows: ordCount } = await client.query(`SELECT COUNT(*)::INT AS count FROM orders`);
-        if (ordCount[0].count === 0) {
-            await client.query(`
-                INSERT INTO orders (id_table, id_usuario, customer_name, order_status, total_amount)
-                SELECT
-                    (SELECT id_table FROM dining_tables ORDER BY id_table ASC LIMIT 1),
-                    id_usuario,
-                    'Juan Pérez',
-                    'En preparación',
-                    45000
-                FROM usuarios
-                ORDER BY id_usuario ASC
-                LIMIT 1;
-            `);
-        }
 
         // Inicializar tablas de roles y permisos (por rol y por usuario)
         await client.query(`
@@ -249,6 +264,40 @@ export async function initDatabaseTables(databasePool = pool) {
                     );
                 }
             }
+        }
+        await client.query(`
+            WITH kitchen_role AS (
+                INSERT INTO roles (nombre_rol) VALUES ('cocinero')
+                ON CONFLICT (nombre_rol) DO NOTHING RETURNING id_rol
+            )
+            INSERT INTO role_permissions (id_rol, module_id, actions)
+            SELECT id_rol, module_id, actions::jsonb FROM kitchen_role
+            CROSS JOIN (VALUES ('orders', '["view", "edit"]'), ('menu', '["view"]')) AS defaults(module_id, actions)
+        `);
+        const { rows: legacyPasswords } = await client.query(`
+            SELECT id_usuario, user_password FROM usuarios
+            WHERE user_password !~ '^\\$2[aby]\\$[0-9]{2}\\$[./A-Za-z0-9]{53}$'
+            FOR UPDATE
+        `);
+        for (const account of legacyPasswords) {
+            const hash = await bcrypt.hash(account.user_password, 12);
+            await client.query("UPDATE usuarios SET user_password = $1 WHERE id_usuario = $2", [hash, account.id_usuario]);
+        }
+
+        const { rows: [accounts] } = await client.query("SELECT count(*)::int AS count FROM usuarios");
+        if (accounts.count === 0 && process.env.BOOTSTRAP_ADMIN_EMAIL && process.env.BOOTSTRAP_ADMIN_PASSWORD) {
+            const password = process.env.BOOTSTRAP_ADMIN_PASSWORD;
+            if (password.length < 12 || Buffer.byteLength(password) > 72) {
+                throw new Error("BOOTSTRAP_ADMIN_PASSWORD debe tener al menos 12 caracteres y como máximo 72 bytes.");
+            }
+            const hash = await bcrypt.hash(password, 12);
+            await client.query(`
+                INSERT INTO usuarios (id_rol, user_name, user_email, user_document_types,
+                    user_document_number, user_password, is_staff, is_active, is_superuser)
+                SELECT id_rol, 'Administrador', $1, 'CC', 'ADMIN-INICIAL', $2, TRUE, TRUE, TRUE
+                FROM roles WHERE nombre_rol = 'administrador'
+                ON CONFLICT (user_email) DO NOTHING
+            `, [process.env.BOOTSTRAP_ADMIN_EMAIL.trim().toLowerCase(), hash]);
         }
         await client.query("COMMIT");
     } catch (err) {

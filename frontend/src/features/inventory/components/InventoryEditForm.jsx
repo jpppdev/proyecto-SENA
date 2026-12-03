@@ -43,6 +43,7 @@ export default function InventoryEditForm() {
     status: true,
     provider: "dist_nac",
     expirationDate: "",
+    isDamaged: false,
     notes: "",
   });
 
@@ -81,15 +82,16 @@ export default function InventoryEditForm() {
             category: product.category || "carnicos",
             sku: product.barcode || "",
             description: product.description || "",
-            initialQuantity: String(Math.round(Number(product.quantity) || 0)),
+            initialQuantity: String(Number(product.quantity) || 0),
             unit: ["ud", "kg", "l"].includes(String(product.unit || "").toLowerCase())
               ? String(product.unit).toLowerCase()
               : "ud",
-            minStock: String(Math.round(Number(product.minQuantity ?? product.minimumQuantity) || 0)),
+            minStock: String(Number(product.minQuantity ?? product.minimumQuantity) || 0),
             maxStock: product.maxStock ? String(product.maxStock) : "",
             status: product.isActive !== undefined ? Boolean(product.isActive) : product.status === "disponible",
             provider: product.provider ? String(product.provider) : "dist_nac",
             expirationDate: product.expirationDate || "",
+            isDamaged: Boolean(product.isDamaged),
             notes: product.notes || "",
           });
         }
@@ -251,6 +253,10 @@ export default function InventoryEditForm() {
           <CardSection icon={<FileText size={20} />} title="Información adicional">
             <div className="[&>div]:!w-full">
               <Input type="date" variant="primary" size="md" label="Fecha de vencimiento (opcional)" htmlFor="expirationDate" name="expirationDate" value={formData.expirationDate} onChange={handleChange} error={errors.expirationDate} />
+              <label className="flex items-center gap-2 text-caption">
+                <input type="checkbox" name="isDamaged" checked={formData.isDamaged} onChange={handleChange} className="accent-brand" />
+                Producto averiado
+              </label>
             </div>
             <div className="w-full">
               <label className="block text-caption font-bold text-text-secondary mb-1 uppercase">Notas internas</label>

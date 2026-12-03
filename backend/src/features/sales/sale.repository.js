@@ -1,11 +1,17 @@
 // backend/src/features/sales/sale.repository.js
 import { pool } from "../../config/db.js";
+import { reconcilePayments } from "./checkoutPayments.js";
+import { consumeOrderInventory } from "../inventory/consumeOrderInventory.js";
 
 const ACTIVE_ORDER_STATUSES = [
   "pending",
   "pendiente",
+  "preparing",
   "en preparación",
   "en preparacion",
+  "ready",
+  "lista",
+  "listo",
 ];
 
 async function ensureSalesTable(client = pool) {
@@ -124,7 +130,7 @@ export const saleRepository = {
             COALESCE(mi.item_name, 'Producto') AS name,
             od.quantity,
             CAST(od.unit_price AS FLOAT) AS price,
-            CAST(od.subtotal AS FLOAT) AS subtotal
+            CAST(od.unit_price * od.quantity AS FLOAT) AS subtotal
           FROM order_details od
           LEFT JOIN menu_items mi ON od.id_menu_item = mi.id_menu_item
           WHERE od.id_order = ANY($1::int[])
@@ -143,19 +149,6 @@ export const saleRepository = {
         }));
       }
 
-      if (resolvedItems.length === 0 && Array.isArray(payload.items)) {
-        resolvedItems = payload.items.map((item) => {
-          const quantity = Number(item.quantity) || 1;
-          const price = Number(item.price) || 0;
-          return {
-            id: item.id ?? null,
-            name: String(item.name || "Producto").trim(),
-            quantity,
-            price,
-            subtotal: quantity * price,
-          };
-        });
-      }
 
       if (resolvedItems.length === 0) {
         const err = new Error("La mesa no tiene productos registrados para cobrar.");
@@ -192,35 +185,9 @@ export const saleRepository = {
         activeOrders.find((o) => o.customer_name?.trim())?.customer_name?.trim() ||
         "Cliente general";
 
-      const itemsTotal = resolvedItems.reduce(
-        (sum, item) => sum + (Number(item.subtotal) || 0),
-        0
-      );
-      const totalAmount =
-        Number(payload.total) > 0 ? Number(payload.total) : itemsTotal;
-
-      const normalizedPayments =
-        Array.isArray(payload.payments) && payload.payments.length > 0
-          ? payload.payments.map((p) => ({
-              method: String(p.method || "efectivo").toLowerCase(),
-              amount: Number(p.amount) || 0,
-            }))
-          : [
-              {
-                method: String(payload.paymentMethod || "efectivo").toLowerCase(),
-                amount: totalAmount,
-              },
-            ];
-
-      const paymentMethod =
-        payload.paymentMethod?.trim().toLowerCase() ||
-        (normalizedPayments.length > 1 ? "mixto" : normalizedPayments[0].method);
-
-      const receivedAmount =
-        Number(payload.receivedAmount) > 0
-          ? Number(payload.receivedAmount)
-          : totalAmount;
-      const changeAmount = Math.max(0, Number(payload.changeAmount) || 0);
+      const total = resolvedItems.reduce((sum, item) => sum + Math.round(item.subtotal * 100), 0) / 100;
+      const { totalAmount, normalizedPayments, paymentMethod, receivedAmount, changeAmount } = reconcilePayments(total, payload);
+      await consumeOrderInventory(client, orderIds, authUser.id);
 
       // Insertar venta con folio temporal y actualizar a FAC-00001
       const tempInvoice = `TMP-${Date.now()}-${Math.floor(Math.random() * 10000)}`;

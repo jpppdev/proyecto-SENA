@@ -16,6 +16,7 @@ import PermissionModuleCard from "../components/PermissionModuleCard";
 const fallbackRoles = [
     { label: "Administrador (Acceso Total)", value: "administrador" },
     { label: "Mesero", value: "mesero" },
+    { label: "Cocinero", value: "cocinero" },
     { label: "Empleado", value: "empleado" },
     { label: "Cajero", value: "cajero" },
     { label: "Usuario Normal", value: "usuario" }

@@ -1,23 +1,7 @@
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { readSessionPayload } from "@/features/auth/session";
 import { getMyPermissions } from "../services/permissionServices";
-
-const EMPTY_PERMISSIONS = {
-  users: [],
-  inventory: [],
-  orders: [],
-  menu: [],
-  providers: [],
-};
-
-const PermissionsContext = createContext({
-  loading: true,
-  user: null,
-  permissions: EMPTY_PERMISSIONS,
-  isAdmin: false,
-  can: () => false,
-  refreshPermissions: async () => {},
-});
+import { EMPTY_PERMISSIONS, PermissionsContext } from "./usePermissions";
 
 export function PermissionsProvider({ children }) {
   const [state, setState] = useState(() => {
@@ -84,9 +68,12 @@ export function PermissionsProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    refreshPermissions();
+    const timer = window.setTimeout(refreshPermissions, 0);
     window.addEventListener("permissions:updated", refreshPermissions);
-    return () => window.removeEventListener("permissions:updated", refreshPermissions);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("permissions:updated", refreshPermissions);
+    };
   }, [refreshPermissions]);
 
   const isAdmin = Boolean(
@@ -121,8 +108,4 @@ export function PermissionsProvider({ children }) {
       {children}
     </PermissionsContext.Provider>
   );
-}
-
-export function usePermissions() {
-  return useContext(PermissionsContext);
 }

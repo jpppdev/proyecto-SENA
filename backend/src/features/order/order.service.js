@@ -31,8 +31,8 @@ export const orderService = {
         return await orderRepository.update(id, data);
     },
 
-    async updateStatus(id, status) {
-        return await orderRepository.updateStatus(id, status);
+    async updateStatus(id, status, actorId) {
+        return await orderRepository.updateStatus(id, status, actorId);
     },
 
     async disable(id) {

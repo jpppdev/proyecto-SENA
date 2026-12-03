@@ -91,6 +91,7 @@ export default function UserRegisterForm() {
 
     try {
       const response = await createUser(result.data);
+      window.dispatchEvent(new Event("users:updated"));
       console.log("Usuario creado:", response);
 
       await showSuccessAlert({
@@ -235,6 +236,7 @@ export default function UserRegisterForm() {
               <Select variant="create" label="Tipo de Usuario" htmlFor="role" name="role" value={formData.role} onChange={handleChange} error={errors.role} options={[
                 { label: "Administrador", value: "administrador" },
                 { label: "Mesero", value: "mesero" },
+                { label: "Cocinero", value: "cocinero" },
                 { label: "Cajero", value: "cajero" },
               ]} />
               <Input variant="primary" size="md" label="Contraseña" htmlFor="userPassword" name="userPassword" type="password" value={formData.userPassword} onChange={handleChange} error={errors.userPassword} placeholder="Mínimo 8 caracteres" />

@@ -21,7 +21,7 @@ export const inventorySchema = z.object({
 
     initialQuantity: z
         .string()
-        .regex(/^\d+$/, "La cantidad inicial debe contener solo números"),
+        .regex(/^\d{1,8}(\.\d{1,2})?$/, "Ingresa una cantidad con hasta dos decimales"),
 
     unit: z
         .string()
@@ -29,7 +29,7 @@ export const inventorySchema = z.object({
 
     minStock: z
         .string()
-        .regex(/^\d+$/, "El stock mínimo debe contener solo números"),
+        .regex(/^\d{1,8}(\.\d{1,2})?$/, "Ingresa un stock mínimo con hasta dos decimales"),
 
     maxStock: z
         .string()
@@ -43,8 +43,10 @@ export const inventorySchema = z.object({
         .min(1, "Seleccione un proveedor"),
 
     expirationDate: z
-        .string()
+        .union([z.iso.date(), z.literal("")])
         .optional(),
+
+    isDamaged: z.boolean().optional(),
 
     notes: z
         .string()

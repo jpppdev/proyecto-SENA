@@ -18,6 +18,7 @@ export async function createInventory(inventoryData) {
     throw new Error(error.message || error.error || "Error al crear producto de inventario");
   }
 
+  window.dispatchEvent(new Event("inventory:updated"));
   return response.json();
 }
 
@@ -72,6 +73,7 @@ export async function updateInventory(id, inventoryData) {
     throw new Error(error.message || error.error || "Error al actualizar producto de inventario");
   }
 
+  window.dispatchEvent(new Event("inventory:updated"));
   return response.json();
 }
 

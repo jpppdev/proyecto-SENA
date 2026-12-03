@@ -2,6 +2,47 @@
 import { pool } from "../../config/db.js";
 
 export const authRepository = {
+  async countBlockedAccounts() {
+    const { rows: [result] } = await pool.query(`
+      SELECT count(*)::int AS count FROM login_attempts WHERE blocked_until > CURRENT_TIMESTAMP
+    `);
+    return result.count;
+  },
+
+  async recordLoginAttempt(email, isMatch) {
+    const { rows: [attempt] } = await pool.query(`
+      INSERT INTO login_attempts (account_email, failed_attempts, recent_failures, failure_window_started_at)
+      VALUES ($1, CASE WHEN $2::boolean THEN 0 ELSE 1 END, CASE WHEN $2 THEN 0 ELSE 1 END,
+          CASE WHEN NOT $2 THEN CURRENT_TIMESTAMP END)
+      ON CONFLICT (account_email) DO UPDATE SET
+        failed_attempts = CASE
+          WHEN login_attempts.blocked_until > CURRENT_TIMESTAMP THEN login_attempts.failed_attempts
+          WHEN $2 THEN 0
+          WHEN login_attempts.blocked_until IS NOT NULL THEN 1
+          ELSE login_attempts.failed_attempts + 1
+        END,
+        recent_failures = CASE
+          WHEN login_attempts.blocked_until > CURRENT_TIMESTAMP THEN login_attempts.recent_failures
+          WHEN $2 THEN 0
+          WHEN login_attempts.failure_window_started_at >= CURRENT_TIMESTAMP - INTERVAL '15 minutes' THEN login_attempts.recent_failures + 1
+          ELSE 1
+        END,
+        failure_window_started_at = CASE
+          WHEN login_attempts.blocked_until > CURRENT_TIMESTAMP THEN login_attempts.failure_window_started_at
+          WHEN NOT $2 AND login_attempts.failure_window_started_at >= CURRENT_TIMESTAMP - INTERVAL '15 minutes'
+            THEN login_attempts.failure_window_started_at
+          WHEN NOT $2 THEN CURRENT_TIMESTAMP
+        END,
+        blocked_until = CASE
+          WHEN login_attempts.blocked_until > CURRENT_TIMESTAMP THEN login_attempts.blocked_until
+          WHEN NOT $2 AND login_attempts.blocked_until IS NULL AND login_attempts.failed_attempts >= 2
+            THEN CURRENT_TIMESTAMP + INTERVAL '15 minutes'
+        END
+      RETURNING COALESCE(blocked_until > CURRENT_TIMESTAMP, FALSE) AS blocked
+    `, [email.trim().toLowerCase(), isMatch]);
+    return attempt.blocked;
+  },
+
   async findByEmail(userEmail) {
     const cleanEmail = String(userEmail || "").trim();
 
@@ -61,19 +102,7 @@ export const authRepository = {
       }
     }
 
-    // Respaldo en caso de que el registro exista en la tabla 'users'
-    try {
-      const legacyQuery = `
-        SELECT id, user_name, user_email, COALESCE(user_password, password) AS user_password, is_active
-        FROM users
-        WHERE LOWER(TRIM(user_email)) = LOWER(TRIM($1))
-        LIMIT 1;
-      `;
-      const legacyResult = await pool.query(legacyQuery, [cleanEmail]);
-      return legacyResult.rows[0];
-    } catch {
-      return undefined;
-    }
+    return undefined;
   },
 
   async ensureResetTokensTable() {

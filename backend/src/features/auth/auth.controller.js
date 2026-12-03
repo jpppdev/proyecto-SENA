@@ -2,6 +2,17 @@
 import { authService } from "./auth.service.js";
 
 export const authController = {
+  async getBlockedAccountCount(_req, res, next) {
+    if (req.user.isSuperUser !== true) {
+      return res.status(403).json({ message: "Acceso reservado a administradores." });
+    }
+    try {
+      res.json({ count: await authService.countBlockedAccounts() });
+    } catch (error) {
+      next(error);
+    }
+  },
+
   async login(req, res) {
     try {
       const result = await authService.login(req.body);

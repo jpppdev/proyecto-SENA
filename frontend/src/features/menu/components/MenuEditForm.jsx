@@ -5,6 +5,7 @@ import { getMenuById, updateMenu } from "../services/menuServices";
 import { showSuccessAlert, showErrorAlert } from "@/shared/services/alertService";
 import { Input, Button, Select, FileInput } from "@/shared";
 import { Coffee, ArrowLeft, Check, PencilLine } from "lucide-react";
+import MenuRecipeEditor from "./MenuRecipeEditor";
 
 export default function MenuEditForm() {
   const { id } = useParams();
@@ -24,6 +25,7 @@ export default function MenuEditForm() {
     description: "",
     allergens: "",
     isActive: "true",
+    isAvailable: true,
     menuImage: [],
   });
 
@@ -56,6 +58,7 @@ export default function MenuEditForm() {
             description: dish.description || "",
             allergens: dish.allergens || "",
             isActive: dish.isActive ? "true" : "false",
+            isAvailable: dish.isAvailable !== false,
             menuImage: [],
           });
         }
@@ -100,7 +103,8 @@ export default function MenuEditForm() {
     setIsSubmitting(true);
 
     try {
-      await updateMenu(id, result.data);
+      await updateMenu(id, { ...result.data, isAvailable: formData.isAvailable });
+      window.dispatchEvent(new Event("menu:updated"));
       setIsSuccess(true);
       await showSuccessAlert({
         title: "Plato actualizado",
@@ -121,6 +125,7 @@ export default function MenuEditForm() {
   };
 
   return (
+    <>
     <div className="relative w-full max-w-[1024px] min-h-[600px] mx-auto mt-12 bg-background-div/60 backdrop-blur-md rounded-[2.5rem] shadow-md overflow-hidden border border-border/50 p-8 md:p-10 text-text-primary">
       
       {/* CAPA DE ÉXITO */}
@@ -148,7 +153,7 @@ export default function MenuEditForm() {
                   {existingImage ? (
                     <>
                       <img src={existingImage} alt="Foto actual" className="h-full w-full object-cover opacity-80" />
-                      <span className="absolute bottom-1 rounded bg-black/60 px-1.5 py-0.5 text-[9px] font-bold text-white">Cambiar</span>
+                      <span className="absolute bottom-1 rounded bg-backdrop/60 px-1.5 py-0.5 text-[9px] font-bold text-on-photo">Cambiar</span>
                     </>
                   ) : (
                     <>
@@ -223,7 +228,11 @@ export default function MenuEditForm() {
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-background-div/60 border border-border/50 text-text-primary text-base shadow-sm">3</span>
                 PUBLICACIÓN
               </h3>
-              <Select variant="create" label="Estado en el Menú" htmlFor="isActive" name="isActive" value={formData.isActive} onChange={handleChange} error={errors.isActive} options={[{ label: "Disponible", value: "true" }, { label: "Agotado / Oculto", value: "false" }]} />
+              <Select variant="create" label="Estado en el Menú" htmlFor="isActive" name="isActive" value={formData.isActive} onChange={handleChange} error={errors.isActive} options={[{ label: "Activo", value: "true" }, { label: "Oculto", value: "false" }]} />
+              <label className="flex items-center gap-2 text-caption">
+                <input type="checkbox" name="isAvailable" checked={formData.isAvailable} onChange={handleChange} className="accent-brand" />
+                Disponible para pedidos
+              </label>
               <Input variant="primary" size="md" label="Alérgenos (Opcional)" htmlFor="allergens" name="allergens" value={formData.allergens} onChange={handleChange} error={errors.allergens} />
             </div>
           </div>
@@ -245,5 +254,7 @@ export default function MenuEditForm() {
         </div>
       </div>
     </div>
+    <MenuRecipeEditor key={id} dishId={id} />
+    </>
   );
 }
