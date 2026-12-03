@@ -1,3 +1,4 @@
+import { getPdfTheme } from "@/shared/services/pdfTheme";
 // Libreria para generacion de PDFs en el cliente
 import jsPDF from "jspdf";
 
@@ -14,6 +15,7 @@ export function generatePdfReport({
 }) {
   // Inicializa el documento PDF
   const doc = new jsPDF();
+  const { table } = getPdfTheme(doc);
 
   // Configuracion del titulo
   doc.setFontSize(16);
@@ -26,15 +28,16 @@ export function generatePdfReport({
     body: rows, // Filas del reporte
     theme: "grid", // Estilo visual de la tabla
 
+    ...table,
     // Estilos del encabezado
     headStyles: {
-      fillColor: [33, 150, 243], // Color de fondo (RGB)
-      textColor: 255, // Color del texto
+      ...table.headStyles,
       fontSize: 11,
     },
 
     // Estilos globales de las celdas
     styles: {
+      ...table.styles,
       fontSize: 10,
     },
 

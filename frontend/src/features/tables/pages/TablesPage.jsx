@@ -289,21 +289,21 @@ export default function TablesPage() {
         </div>
       )}
 
-      <TableFormModal
+      {isModalOpen && <TableFormModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onSubmit={handleSaveTable}
         initialTable={editingTable}
-      />
+      />}
 
-      <TablePaymentModal
+      {paymentTable && <TablePaymentModal
         isOpen={Boolean(paymentTable)}
         table={paymentTable}
         orderItems={getTableOrderItems(paymentTable)}
         isSubmitting={isPaying}
         onClose={() => setPaymentTable(null)}
         onConfirmPayment={handleConfirmPayment}
-      />
+      />}
 
       <InvoiceModal
         isOpen={Boolean(generatedInvoice)}

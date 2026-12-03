@@ -52,7 +52,7 @@
 // }
 
 import { useEffect } from "react";
-import { Navigate, Outlet, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Navigate, Outlet, useLocation, useNavigate, useOutletContext, useParams } from "react-router-dom";
 import Swal from "sweetalert2";
 import { readSessionPayload } from "../session";
 import { PermissionsProvider, usePermissions } from "@/features/permissions";
@@ -154,10 +154,11 @@ export function PermissionGuard({
   allowOwnProfile = false,
 }) {
   const { id } = useParams();
+  const outletContext = useOutletContext();
   const { loading, user, isAdmin, can } = usePermissions();
 
   if (isAdmin) {
-    return <Outlet />;
+    return <Outlet context={outletContext} />;
   }
 
   if (loading) {
@@ -169,7 +170,7 @@ export function PermissionGuard({
   }
 
   if (allowOwnProfile && id && user?.id && String(id) === String(user.id)) {
-    return <Outlet />;
+    return <Outlet context={outletContext} />;
   }
 
   if (adminOnly && !isAdmin) {
@@ -180,7 +181,7 @@ export function PermissionGuard({
     return <Navigate to="/dashboard/Dishes" replace />;
   }
 
-  return <Outlet />;
+  return <Outlet context={outletContext} />;
 }
 
 // Rutas públicas (login, recuperar contraseña): si ya hay sesión, va a su vista inicial según rol

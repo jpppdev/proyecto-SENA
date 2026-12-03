@@ -1,7 +1,7 @@
 // backend/src/features/tables/table.repository.js
 import { pool } from "../../config/db.js";
 
-const ACTIVE_ORDER_STATUSES = ["pending", "pendiente", "en preparación", "en preparacion"];
+const ACTIVE_ORDER_STATUSES = ["pending", "pendiente", "preparing", "en preparación", "en preparacion", "ready", "lista", "listo"];
 
 async function ensureTableColumns() {
   await pool.query(`
@@ -262,15 +262,11 @@ export const tableRepository = {
         return null;
       }
 
-      await client.query(
-        `
-        UPDATE orders
-        SET order_status = 'Completada'
-        WHERE id_table = $1
-          AND LOWER(TRIM(COALESCE(order_status, ''))) = ANY($2::text[]);
-        `,
+      const { rowCount } = await client.query(
+        "SELECT 1 FROM orders WHERE id_table = $1 AND lower(trim(order_status)) = ANY($2::text[]) LIMIT 1",
         [id, ACTIVE_ORDER_STATUSES]
       );
+      if (rowCount) throw Object.assign(new Error("Cobra o cancela las ?rdenes activas antes de liberar la mesa."), { status: 409 });
 
       await client.query("COMMIT");
       return this.getById(id);

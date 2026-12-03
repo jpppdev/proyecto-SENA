@@ -1,9 +1,11 @@
 import app from "./app.js";
-import { pool } from "./config/db.js";
+import { ensureBaseTables, pool } from "./config/db.js";
 import { initDatabaseTables } from "./config/initDatabase.js";
 
 const PORT = process.env.PORT || 4000;
 try {
+    if (!process.env.JWT_SECRET) throw new Error("Configura JWT_SECRET antes de iniciar el servidor.");
+    await ensureBaseTables();
     await initDatabaseTables();
     app.listen(PORT, () => {
         console.log(`Servidor backend corriendo en http://localhost:${PORT}`);

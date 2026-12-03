@@ -2,18 +2,13 @@
 
 import ListPageHeader from "@/shared/components/ListPageHeader";
 import { useState, useEffect } from "react";
-import { FileDown, Users } from "lucide-react";
-import { DataTable, Breadcrumbs, Button } from "@/shared";
+import { FileDown } from "lucide-react";
+import { DataTable, Button } from "@/shared";
 import { UserColumns } from "../table/UserColumns";
 import { getUsers } from "../services/userServices";
 import { useNavigate } from "react-router-dom";
 import { usePermissions } from "@/features/permissions";
 import ReportConfigModal from "../reports/components/ReportConfigModal";
-
-const breadcrumbs = [
-  { label: "Inicio", to: "/dashboard/home" },
-  { label: "Usuarios" },
-];
 
 export default function UserListPage() {
   const navigate = useNavigate();

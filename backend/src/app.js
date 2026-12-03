@@ -23,6 +23,8 @@ import permissionRoutes from "./features/permissions/permission.routes.js";
 import tableRoutes from "./features/tables/table.routes.js";
 import uploadRoutes from "./features/uploads/upload.routes.js";
 import saleRoutes from "./features/sales/sale.routes.js";
+import notificationRoutes from "./features/notifications/notification.routes.js";
+import { loadAccess } from "./middlewares/permission.middleware.js";
 import { authenticateToken } from "./middlewares/auth.middleware.js";
 import { sqlInjectionGuard } from "./middlewares/security.middleware.js";
 
@@ -42,8 +44,9 @@ app.use(cors({ origin: [
 //Sin este middleware, req, body, seria undefined
 app.use(express.json({ limit: "25mb" }));
 
-// Servir archivos de imágenes guardados en backend/uploads
+// Servir archivos de imágenes guardados en backend/uploads (tanto /uploads como /api/uploads para proxies)
 app.use("/uploads", express.static(path.resolve(__dirname, "../uploads")));
+app.use("/api/uploads", express.static(path.resolve(__dirname, "../uploads")));
 
 // Protección global contra inyecciones SQL en query, params y body
 app.use(sqlInjectionGuard);
@@ -51,17 +54,24 @@ app.use(sqlInjectionGuard);
 // Registro del router de usuarios
 //Todas las rutas del feature users quedaran bajo el prefijo/api/users
 //Ejemplo final: POST http://localhost:4000/api/users
-app.use("/api/users", authenticateToken, userRoutes);
+app.use("/api/users", authenticateToken, loadAccess, userRoutes);
 app.use("/api/auth", authRoutes);
-app.use("/api/orders", authenticateToken, orderRoutes);
-app.use("/api/providers", authenticateToken, providerRoutes);
-app.use("/api/inventory", authenticateToken, inventoryRoutes);
-app.use("/api/menu", authenticateToken, menuRoutes);
-app.use("/api/products", authenticateToken, productRoutes);
-app.use("/api/permissions", authenticateToken, permissionRoutes);
-app.use("/api/tables", authenticateToken, tableRoutes);
-app.use("/api/uploads", authenticateToken, uploadRoutes);
-app.use("/api/sales", authenticateToken, saleRoutes);
+app.use("/api/orders", authenticateToken, loadAccess, orderRoutes);
+app.use("/api/providers", authenticateToken, loadAccess, providerRoutes);
+app.use("/api/inventory", authenticateToken, loadAccess, inventoryRoutes);
+app.use("/api/menu", authenticateToken, loadAccess, menuRoutes);
+app.use("/api/products", authenticateToken, loadAccess, productRoutes);
+app.use("/api/permissions", authenticateToken, loadAccess, permissionRoutes);
+app.use("/api/tables", authenticateToken, loadAccess, tableRoutes);
+app.use("/api/uploads", authenticateToken, loadAccess, uploadRoutes);
+app.use("/api/sales", authenticateToken, loadAccess, saleRoutes);
+app.use("/api/notifications", authenticateToken, loadAccess, notificationRoutes);
+app.use((error, _req, res, next) => {
+    if (res.headersSent) return next(error);
+    const status = error.status >= 400 && error.status < 500 ? error.status : 500;
+    if (status === 500) console.error(error);
+    return res.status(status).json({ message: status === 500 ? "Error interno del servidor." : error.message });
+});
 
 // Exportamos la aplicacion configurada
 // EL arranque del servidor se hace en server.js

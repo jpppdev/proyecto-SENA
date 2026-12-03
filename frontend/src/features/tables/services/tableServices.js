@@ -1,6 +1,5 @@
 import { API_URL } from "@/features/config";
-import { readSessionPayload } from "@/features/auth/session";
-import { getPermissionsData } from "@/features/permissions/services/permissionServices";
+import { getMyPermissions } from "@/features/permissions/services/permissionServices";
 
 const TABLES_URL = `${API_URL}/tables`;
 
@@ -118,25 +117,6 @@ export async function disableTable(id) {
 }
 
 export async function getTableUserContext() {
-  const payload = readSessionPayload();
-  if (!payload?.id) {
-    return { orderPermissions: [], isAdmin: false };
-  }
-
-  const data = await getPermissionsData();
-  const user = data.users?.find((entry) => String(entry.id) === String(payload.id));
-  if (!user) {
-    return { orderPermissions: [], isAdmin: false };
-  }
-
-  const orderPermissions =
-    data.userPermissions?.[String(payload.id)]?.orders ??
-    data.rolePermissions?.[user.roleName]?.orders ??
-    [];
-
-  const isAdmin =
-    String(user.roleName || "").toLowerCase() === "administrador" ||
-    Boolean(user.isSuperUser);
-
-  return { orderPermissions, isAdmin };
+  const { user, permissions } = await getMyPermissions();
+  return { orderPermissions: permissions?.orders ?? [], isAdmin: Boolean(user?.isSuperUser) };
 }

@@ -6,11 +6,11 @@ import { userRepository } from "./user.repository.js";
 
 const SALT_ROUNDS = 12;
 
-async function hashPasswordIfNeeded(rawPassword) {
+async function hashPassword(rawPassword) {
     const password = String(rawPassword || "");
     if (!password.trim()) return null;
-    if (password.startsWith("$2a$") || password.startsWith("$2b$") || password.startsWith("$2y$")) {
-        return password;
+    if (Buffer.byteLength(password) > 72) {
+        throw Object.assign(new Error("La contraseña admite hasta 72 bytes."), { status: 422 });
     }
     return await bcrypt.hash(password, SALT_ROUNDS);
 }
@@ -24,7 +24,7 @@ export const userService = {
     // idealmente ya validados a nivel estructural (schema)
     async create(data) {
         const rawPassword = data?.userPassword ?? data?.password;
-        const hashedPassword = await hashPasswordIfNeeded(rawPassword);
+        const hashedPassword = await hashPassword(rawPassword);
 
         if (!hashedPassword) {
             throw new Error("La contraseña es requerida");
@@ -44,7 +44,7 @@ export const userService = {
     },
     async update(id, data) {
         const rawPassword = data?.userPassword ?? data?.password;
-        const hashedPassword = await hashPasswordIfNeeded(rawPassword);
+        const hashedPassword = await hashPassword(rawPassword);
 
         return await userRepository.update(id, {
             ...data,

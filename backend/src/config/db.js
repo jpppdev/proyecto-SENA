@@ -62,7 +62,7 @@ pool.on('error', (err) => {
 });
 
 // Inicializacion automatica de tablas y datos semilla si estan vacias
-async function initDatabaseTables() {
+export async function ensureBaseTables() {
     try {
         await pool.query(`
             CREATE TABLE IF NOT EXISTS roles (
@@ -114,21 +114,6 @@ async function initDatabaseTables() {
         `);
 
         // Si no existe ningún usuario en la tabla usuarios, creamos un administrador por defecto
-        const { rows: userCount } = await pool.query(`SELECT COUNT(*)::INT AS count FROM usuarios`);
-        if (userCount[0].count === 0) {
-            await pool.query(`
-                INSERT INTO usuarios (
-                    id_rol, user_name, user_lastname, user_email, user_phone,
-                    user_document_types, user_document_number, user_password,
-                    is_staff, is_active, is_superuser
-                ) VALUES (
-                    (SELECT id_rol FROM roles WHERE nombre_rol = 'administrador' LIMIT 1),
-                    'Administrador', 'Aurum', 'admin@aurum.com', '3001234567',
-                    'CC', '1000000001', 'Admin123*',
-                    TRUE, TRUE, TRUE
-                ) ON CONFLICT (user_email) DO NOTHING;
-            `);
-        }
 
         await pool.query(`
             CREATE TABLE IF NOT EXISTS suppliers (
@@ -289,21 +274,6 @@ async function initDatabaseTables() {
             `);
         }
 
-        const { rows: ordCount } = await pool.query(`SELECT COUNT(*)::INT AS count FROM orders`);
-        if (ordCount[0].count === 0) {
-            await pool.query(`
-                INSERT INTO orders (id_table, id_usuario, customer_name, order_status, total_amount)
-                SELECT
-                    (SELECT id_table FROM dining_tables ORDER BY id_table ASC LIMIT 1),
-                    id_usuario,
-                    'Juan Pérez',
-                    'En preparación',
-                    45000
-                FROM usuarios
-                ORDER BY id_usuario ASC
-                LIMIT 1;
-            `);
-        }
 
         // Inicializar tablas de roles y permisos (por rol y por usuario)
         await pool.query(`
@@ -391,8 +361,6 @@ async function initDatabaseTables() {
             }
         }
     } catch (err) {
-        console.error('Aviso al verificar tablas iniciales:', err.message);
+        throw err;
     }
 }
-
-initDatabaseTables();

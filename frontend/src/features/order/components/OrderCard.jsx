@@ -2,7 +2,7 @@
 import { Armchair, Bike, Clock, ShoppingBag, User, Utensils } from "lucide-react";
 import { Button } from "@/shared";
 import { usePermissions } from "@/features/permissions";
-import { showErrorAlert } from "@/shared/services/alertService";
+import { showDisableAlert, showErrorAlert } from "@/shared/services/alertService";
 import { formatOrderNumber, numberFormat, orderPrice, orderStates } from "../data/orderList";
 import { updateOrderStatus } from "../services/orderServices";
 import OrderRowActions from "./OrderRowActions";
@@ -24,17 +24,26 @@ export default function OrderCard({ order }) {
   const inactive = stage === "disabled" || stage === "cancelled";
   const badgeClass = `max-w-full rounded-full px-2.5 py-1 text-small font-medium-custom wrap-anywhere ${style}`;
 
-  async function toggleStatus() {
+  async function changeStatus(status) {
     if (updating) return;
     setUpdating(true);
     try {
-      await updateOrderStatus(id, inactive ? "En preparación" : "Deshabilitada");
+      await updateOrderStatus(id, status);
       window.dispatchEvent(new CustomEvent("orders:updated"));
     } catch (error) {
       await showErrorAlert({ title: "No se pudo cambiar el estado", text: error.message });
     } finally {
       setUpdating(false);
     }
+  }
+
+  async function cancelOrder() {
+    const { isConfirmed } = await showDisableAlert({
+      title: "¿Cancelar orden?",
+      text: `Se cancelará la orden ${formatOrderNumber(id)}.`,
+      confirmButtonText: "Sí, cancelar orden",
+    });
+    if (isConfirmed) await changeStatus("Cancelada");
   }
 
   return (
@@ -46,7 +55,7 @@ export default function OrderCard({ order }) {
         </h2>
         {can("orders", "edit") ? (
           <Button
-            onClick={toggleStatus}
+            onClick={() => changeStatus(inactive ? "En preparación" : "Deshabilitada")}
             disabled={updating}
             title={inactive ? "Reactivar orden" : "Cambiar estado a Deshabilitada"}
             aria-label={`${statusLabel}. ${inactive ? "Reactivar orden" : "Cambiar estado a Deshabilitada"}`}
@@ -71,6 +80,17 @@ export default function OrderCard({ order }) {
         <p className="min-w-0 wrap-break-word">{productSummary || "Sin productos registrados"}</p>
       </div>
       <OrderRowActions order={order} variant="card" />
+      {can("orders", "edit") && ["pending", "preparing", "ready"].includes(stage) && (
+        <div className="flex flex-wrap gap-2">
+          {stage !== "ready" && (
+            <Button variant="tertiary" disabled={updating} onClick={() => changeStatus("Lista")}>Marcar lista</Button>
+          )}
+          {stage === "ready" && !Number(table) && (
+            <Button variant="tertiary" disabled={updating} onClick={() => changeStatus("Completada")}>Completar orden</Button>
+          )}
+          <Button variant="tertiary" disabled={updating} onClick={cancelOrder}>Cancelar orden</Button>
+        </div>
+      )}
     </article>
   );
 }

@@ -1,16 +1,14 @@
 import { CalendarDays } from "lucide-react";
+import { useOutletContext } from "react-router-dom";
 import { Button } from "@/shared";
 import { quickActions } from "../data/dashboard";
-import { buildDashboardSummary } from "../data/dashboardSummary";
-import useDashboardData from "../hooks/useDashboardData";
 import DashboardIndicators from "./DashboardIndicators";
 import RecentOrders from "./RecentOrders";
 import DashboardAlerts from "./DashboardAlerts";
 import QuickActions from "./QuickActions";
 
 export default function AdminHomePage() {
-  const { orders, inventory, retry } = useDashboardData();
-  const { indicators, recentOrders, alerts } = buildDashboardSummary(orders.data, inventory.data);
+  const { orders, inventory, retry, indicators, recentOrders, alerts, alertsLoading, alertsError } = useOutletContext();
   const loadError = orders.error || inventory.error;
   const today = new Date();
   const dateLabel = new Intl.DateTimeFormat("es", { dateStyle: "long" }).format(today);
@@ -34,7 +32,7 @@ export default function AdminHomePage() {
         <DashboardIndicators items={indicators} />
         <div className="grid min-w-0 gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
           <RecentOrders orders={recentOrders} error={orders.error} />
-          <DashboardAlerts items={alerts} loading={!orders.data || !inventory.data} error={loadError} />
+          <DashboardAlerts items={alerts} loading={alertsLoading} error={alertsError} />
         </div>
         <QuickActions items={quickActions} />
       </div>

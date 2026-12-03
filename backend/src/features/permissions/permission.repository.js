@@ -8,6 +8,7 @@ const DEFAULT_MODULES = ["users", "inventory", "orders", "menu", "providers"];
 const ROLE_LABELS = {
     administrador: "Administrador (Acceso Total)",
     mesero: "Mesero",
+    cocinero: "Cocinero",
     empleado: "Empleado",
     cajero: "Cajero",
     usuario: "Usuario Normal"
@@ -219,7 +220,6 @@ export const permissionRepository = {
 
     // Obtiene el perfil de rol y permisos efectivos del usuario autenticado
     async getMyPermissions(userId) {
-        await this.ensureTables();
 
         const userRes = await pool.query(
             `
@@ -240,7 +240,7 @@ export const permissionRepository = {
                 ) AS "roleName"
             FROM usuarios u
             LEFT JOIN roles r ON u.id_rol = r.id_rol
-            WHERE u.id_usuario = $1
+            WHERE u.id_usuario = $1 AND u.is_active IS TRUE
             LIMIT 1;
             `,
             [Number(userId)]

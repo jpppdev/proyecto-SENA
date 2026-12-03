@@ -21,14 +21,10 @@ export const orderController = {
     // Se asume que este metodo sera usado como handler de una ruta Express.
     async create(req, res) {
 
-        // Log del cuerpo de la peticion
-        // Util en desarrollo para validar que el frontend envia correctamente los datos
-        console.log("BODY RECIBIDO", req.body); // CLAVE
-
         try {
             // Llamamos al servicio de ordenes, pasando los datos recibidos
             // Aqui ocurre la logica real del negocio (validaciones, persistencia, etc.)
-            const order = await orderService.create(req.body);
+            const order = await orderService.create({ ...req.body, idUsuario: req.user.id });
 
             // Respuesta HTTP en caso de exito
             // 201: recurso creado correctamente segun el estandar REST
@@ -87,6 +83,12 @@ export const orderController = {
             if (!updated) {
                 return res.status(404).json({ message: "Orden no encontrada" });
             }
+            if (updated.stockShortage) {
+                return res.status(409).json({
+                    code: "ORDER_STOCK_SHORTAGE",
+                    error: `Productos sin existencia disponible: ${updated.stockShortage.join(", ")}.`,
+                });
+            }
             res.status(200).json({ message: "Orden actualizada correctamente", orderId: updated.id });
         } catch (err) {
             console.error("ERROR BACKEND:", err);
@@ -97,14 +99,14 @@ export const orderController = {
     async updateStatus(req, res) {
         try {
             const { status } = req.body || {};
-            const updated = await orderService.updateStatus(req.params.id, status);
+            const updated = await orderService.updateStatus(req.params.id, status, req.user.id);
             if (!updated) {
                 return res.status(404).json({ message: "Orden no encontrada" });
             }
             res.status(200).json({ message: "Estado de la orden actualizado correctamente", order: updated });
         } catch (err) {
             console.error("ERROR BACKEND:", err);
-            res.status(500).json({ error: err.message });
+            res.status(err.status || 500).json({ error: err.message });
         }
     },
 

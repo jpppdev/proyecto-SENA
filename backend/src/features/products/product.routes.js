@@ -10,6 +10,8 @@ import { Router } from "express";
 import { productController } from "./product.controller.js";
 
 // Creamos una instancia del router de Express
+import { requirePermission } from "../../middlewares/permission.middleware.js";
+
 const router = Router();
 
 // Definimos la ruta para crear un producto
@@ -18,6 +20,7 @@ const router = Router();
 // Express ejecuta el metodo create del controller.
 router.post(
     "/", 
+    requirePermission("menu", "create"),
     productController.create
 );
 router.get(

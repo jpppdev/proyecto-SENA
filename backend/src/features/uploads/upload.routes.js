@@ -24,9 +24,11 @@ const MIME_TO_EXT = {
 const ALLOWED_EXTENSIONS = new Set([".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif", ".bmp"]);
 const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB
 
+import { requireUploadPermission } from "../../middlewares/permission.middleware.js";
+
 const router = Router();
 
-router.post("/:module", async (req, res) => {
+router.post("/:module", requireUploadPermission, async (req, res) => {
   try {
     const moduleName = String(req.params.module || "").trim().toLowerCase();
     if (!ALLOWED_MODULES.has(moduleName)) {
@@ -71,8 +73,10 @@ router.post("/:module", async (req, res) => {
     const filePath = path.join(moduleDir, savedFileName);
     await fs.writeFile(filePath, buffer);
 
-    const publicPath = `/uploads/${moduleName}/${savedFileName}`;
-    const publicUrl = `${req.protocol}://${req.get("host")}${publicPath}`;
+    const publicPath = `/api/uploads/${moduleName}/${savedFileName}`;
+    const forwardedProto = req.headers["x-forwarded-proto"];
+    const protocol = forwardedProto ? String(forwardedProto).split(",")[0].trim() : req.protocol;
+    const publicUrl = `${protocol}://${req.get("host")}${publicPath}`;
 
     return res.status(201).json({
       message: "Imagen guardada correctamente",

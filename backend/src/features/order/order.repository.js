@@ -2,12 +2,13 @@
 // Este pool es una instancia compartida configurada en la capa infraestructura.
 
 import { pool } from "../../config/db.js";
+import { consumeOrderInventory } from "../inventory/consumeOrderInventory.js";
 
 const hasActiveOrder = `
     EXISTS (
         SELECT 1 FROM orders o
         WHERE o.id_table = t.id_table
-          AND LOWER(TRIM(o.order_status)) IN ('pending', 'pendiente', 'en preparación')
+          AND LOWER(TRIM(o.order_status)) IN ('pending', 'pendiente', 'preparing', 'en preparación', 'en preparacion', 'ready', 'lista', 'listo')
     )
 `;
 
@@ -80,8 +81,8 @@ async function insertOrder(client, orderData) {
         resolvedTableId,
         idUsuario || null,
         customerName || "Cliente general",
-        orderStatus,
-        Number(total) || 0,
+        "En preparación",
+        0,
         orderType || null,
     ];
 
@@ -102,23 +103,25 @@ async function insertOrderDetails(client, orderId, items, observations, existing
     for (const item of items) {
         const productId = Number(item.productId);
         const quantity = Number(item.quantity);
-        const price = Number(item.price);
         if (!Number.isInteger(productId) || productId < 1 || productId > 2147483647
-            || !Number.isInteger(quantity) || quantity < 1 || quantity > 2147483647
-            || !Number.isFinite(price) || price < 0) {
+            || !Number.isInteger(quantity) || quantity < 1 || quantity > 2147483647) {
             throw Object.assign(new Error("Selecciona productos del menú y cantidades válidas."), { status: 422 });
         }
 
         const detail = await client.query(
             `INSERT INTO order_details (id_order, id_menu_item, quantity, unit_price, subtotal, notes)
-             SELECT $1, id_menu_item, $3, $4, $5, $6
-             FROM menu_items WHERE id_menu_item = $2 AND (is_active IS TRUE OR id_menu_item = ANY($7::int[]))`,
-            [orderId, productId, quantity, price, quantity * price, observations || null, existingProducts]
+             SELECT $1, id_menu_item, $3::int, price, $3::int * price, $4
+             FROM menu_items WHERE id_menu_item = $2 AND ((is_active IS TRUE AND is_available IS NOT FALSE) OR id_menu_item = ANY($5::int[]))`,
+            [orderId, productId, quantity, observations || null, existingProducts]
         );
         if (!detail.rowCount) {
             throw Object.assign(new Error("Un producto ya no está disponible. Retíralo de la orden y vuelve a intentarlo."), { status: 422 });
         }
     }
+    await client.query(
+        "UPDATE orders SET total_amount = (SELECT COALESCE(SUM(subtotal), 0) FROM order_details WHERE id_order = $1) WHERE id_order = $1",
+        [orderId]
+    );
 }
 
 // Exportamos el repositorio de ordenes
@@ -168,7 +171,8 @@ export const orderRepository = {
             TO_CHAR(o.created_at, 'HH12:MI AM') AS time,
             COALESCE(t.table_number, o.id_table, 0) AS "table",
             COALESCE(CAST(o.total_amount AS FLOAT), 0) AS total,
-            o.order_status AS status
+            o.order_status AS status,
+            o.stock_shortage AS "stockShortage"
             ${includeDetails ? `, o.order_type AS "orderType",
             COALESCE(details.dishes, '[]'::jsonb) AS dishes` : ""}
           FROM orders o
@@ -236,8 +240,7 @@ export const orderRepository = {
             tableNumber,
             orderType,
             customerName,
-            orderStatus,
-            total = 0,
+
             items,
             observations,
         } = orderData;
@@ -246,7 +249,7 @@ export const orderRepository = {
         try {
             await client.query("BEGIN");
             const { rows: [current] } = await client.query(
-                `SELECT o.id_table, t.table_number
+                `SELECT o.id_table, t.table_number, o.inventory_consumed_at, lower(trim(o.order_status)) AS status
                  FROM orders o LEFT JOIN dining_tables t ON t.id_table = o.id_table
                  WHERE o.id_order = $1 FOR UPDATE OF o`,
                 [id]
@@ -256,6 +259,10 @@ export const orderRepository = {
                 return null;
             }
 
+            if (current.inventory_consumed_at || !["pending", "pendiente", "preparing", "en preparación", "en preparacion"].includes(current.status)) {
+                throw Object.assign(new Error("Solo se pueden editar pedidos pendientes o en preparación."), { status: 409 });
+            }
+            await client.query("SAVEPOINT order_changes");
             let resolvedTableId = null;
             if (orderType === "mesa" || (!orderType && Number(tableNumber) > 0)) {
                 resolvedTableId = current.id_table && current.table_number === Number(tableNumber)
@@ -267,12 +274,10 @@ export const orderRepository = {
                 `UPDATE orders SET
                     id_table = $1,
                     customer_name = $2,
-                    order_status = COALESCE($3, order_status),
-                    total_amount = $4,
-                    order_type = COALESCE($5, order_type)
-                 WHERE id_order = $6
+                    order_type = COALESCE($3, order_type)
+                 WHERE id_order = $4
                  RETURNING id_order AS id`,
-                [resolvedTableId, customerName || "Cliente general", orderStatus || null, Number(total) || 0, orderType || null, id]
+                [resolvedTableId, customerName || "Cliente general", orderType || null, id]
             );
 
             if (Array.isArray(items)) {
@@ -281,6 +286,29 @@ export const orderRepository = {
                     [id]
                 );
                 await insertOrderDetails(client, id, items, observations, previous.map(({ id_menu_item }) => id_menu_item));
+
+                const { rows: shortages } = await client.query(`
+                    SELECT m.item_name AS name
+                    FROM order_details d JOIN menu_items m USING (id_menu_item)
+                    WHERE d.id_order = $1 AND m.is_available IS FALSE
+                    UNION
+                    SELECT i.item_name AS name
+                    FROM order_details d JOIN menu_recipes r USING (id_menu_item)
+                    JOIN inventory i ON i.id_item = r.id_inventory_item
+                    WHERE d.id_order = $1
+                    GROUP BY i.id_item
+                    HAVING NOT i.is_active OR i.is_damaged OR i.expiration_date < CURRENT_DATE
+                        OR i.current_stock < SUM(d.quantity * r.quantity_required)
+                    ORDER BY name
+                `, [id]);
+                if (shortages.length) {
+                    const stockShortage = shortages.map(({ name }) => name);
+                    await client.query("ROLLBACK TO SAVEPOINT order_changes");
+                    await client.query("UPDATE orders SET stock_shortage = $2 WHERE id_order = $1", [id, stockShortage]);
+                    await client.query("COMMIT");
+                    return { stockShortage };
+                }
+                await client.query("UPDATE orders SET stock_shortage = NULL WHERE id_order = $1", [id]);
             }
 
             await client.query("COMMIT");
@@ -293,13 +321,54 @@ export const orderRepository = {
         }
     },
 
-    async updateStatus(id, status) {
+    async updateStatus(id, status, actorId) {
         const nextStatus = status || "Deshabilitada";
-        const result = await pool.query(
-            `UPDATE orders SET order_status = $1 WHERE id_order = $2 RETURNING id_order AS id, order_status AS status;`,
-            [nextStatus, id]
-        );
-        return result.rows[0];
+        const preparing = ["pending", "pendiente", "preparing", "en preparación", "en preparacion"];
+        const ready = ["ready", "lista", "listo"];
+        const active = [...preparing, ...ready];
+        const inactive = ["deshabilitada", "inactivo", "cancelada", "cancelado", "cancelled", "canceled"];
+        const transitions = {
+            "Lista": active,
+            "Cancelada": active,
+            "Completada": active,
+            "Servida": active,
+            "En preparación": [...preparing, ...inactive],
+            "Deshabilitada": [...active, ...inactive],
+        };
+        if (!Object.hasOwn(transitions, nextStatus)) {
+            throw Object.assign(new Error("Estado de orden inválido."), { status: 422 });
+        }
+        const client = await pool.connect();
+        try {
+            await client.query("BEGIN");
+            const { rows: [order] } = await client.query(
+                "SELECT id_order, id_table, inventory_consumed_at, lower(trim(order_status)) AS status FROM orders WHERE id_order = $1 FOR UPDATE",
+                [id]
+            );
+            if (!order) {
+                await client.query("ROLLBACK");
+                return null;
+            }
+            if (!transitions[nextStatus].includes(order.status)
+                || (nextStatus === "En preparación" && order.inventory_consumed_at)
+                || (order.id_table && ["Completada", "Servida"].includes(nextStatus))) {
+                throw Object.assign(new Error("La orden no admite este cambio de estado. Los pedidos de mesa se completan con el cobro."), { status: 409 });
+            }
+            if (["Lista", "Completada", "Servida"].includes(nextStatus)) {
+                await consumeOrderInventory(client, [id], actorId);
+            }
+            const { rows: [updated] } = await client.query(
+                "UPDATE orders SET order_status = $1::varchar, status_changed_at = CASE WHEN order_status IS DISTINCT FROM $1::varchar THEN LOCALTIMESTAMP ELSE status_changed_at END WHERE id_order = $2 RETURNING id_order AS id, order_status AS status",
+                [nextStatus, id]
+            );
+            await client.query("COMMIT");
+            return updated;
+        } catch (error) {
+            await client.query("ROLLBACK");
+            throw error;
+        } finally {
+            client.release();
+        }
     },
 
     async disable(id) {

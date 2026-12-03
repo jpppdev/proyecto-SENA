@@ -7,12 +7,14 @@ import { Router } from "express";
 import { permissionController } from "./permission.controller.js";
 
 // Creamos una instancia de router para el feature permissions
+import { requireAdmin } from "../../middlewares/permission.middleware.js";
+
 const router = Router();
 
 // Definicion de endpoints para /api/permissions
 router.get("/me", permissionController.getMyPermissions);
-router.get("/", permissionController.getAll);
-router.put("/role/:roleName", permissionController.updateRolePermissions);
+router.get("/", requireAdmin, permissionController.getAll);
+router.put("/role/:roleName", requireAdmin, permissionController.updateRolePermissions);
 router.put("/user/:userId", permissionController.updateUserPermissions);
 
 // Exportamos el router para ser montado en app.js

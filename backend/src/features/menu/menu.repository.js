@@ -84,7 +84,7 @@ export const menuRepository = {
             m.preparation_time AS "prepTime",
             m.item_description AS description,
             COALESCE(m.image_url, 'https://via.placeholder.com/48?text=Sin+Foto') AS "menuImage",
-            m.is_active AS "isActive"
+            m.is_active AS "isActive", m.is_available AS "isAvailable"
           FROM menu_items m
           LEFT JOIN menu_categories c ON m.id_category = c.id_category
           ORDER BY m.id_menu_item DESC;
@@ -103,7 +103,7 @@ export const menuRepository = {
             COALESCE(m.preparation_time::TEXT, '') AS "prepTime",
             COALESCE(m.item_description, '') AS description,
             COALESCE(m.image_url, 'https://via.placeholder.com/48?text=Sin+Foto') AS "menuImage",
-            m.is_active AS "isActive"
+            m.is_active AS "isActive", m.is_available AS "isAvailable"
           FROM menu_items m
           LEFT JOIN menu_categories c ON m.id_category = c.id_category
           WHERE m.id_menu_item = $1;

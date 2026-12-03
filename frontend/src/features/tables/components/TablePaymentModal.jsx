@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Banknote,
   CreditCard,
@@ -23,6 +23,8 @@ const formatCOP = (value) =>
     maximumFractionDigits: 0,
   }).format(value || 0);
 
+const roundMoney = (value) => Math.round(value * 100) / 100;
+
 export default function TablePaymentModal({
   isOpen,
   table,
@@ -33,36 +35,27 @@ export default function TablePaymentModal({
 }) {
   const total = useMemo(
     () =>
-      orderItems.reduce(
-        (acc, item) => acc + Number(item.price || 0) * Number(item.quantity || 1),
+      roundMoney(orderItems.reduce(
+        (acc, item) => acc + roundMoney(Number(item.price || 0) * Number(item.quantity || 1)),
         0
-      ),
+      )),
     [orderItems]
   );
 
   const [payments, setPayments] = useState([
-    { id: 1, method: "efectivo", amount: "" },
+    { id: 1, method: "efectivo", amount: total > 0 ? String(total) : "" },
   ]);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    if (isOpen) {
-      setPayments([
-        { id: Date.now(), method: "efectivo", amount: total > 0 ? String(total) : "" },
-      ]);
-      setError("");
-    }
-  }, [isOpen, total]);
-
   const { totalEntered, cashEntered, nonCashEntered, remaining, changeAmount } =
     useMemo(() => {
-      const entered = payments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
-      const cash = payments
+      const entered = roundMoney(payments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0));
+      const cash = roundMoney(payments
         .filter((p) => p.method === "efectivo")
-        .reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
-      const nonCash = entered - cash;
-      const rem = Math.max(0, total - entered);
-      const excess = Math.max(0, entered - total);
+        .reduce((sum, p) => sum + (Number(p.amount) || 0), 0));
+      const nonCash = roundMoney(entered - cash);
+      const rem = Math.max(0, roundMoney(total - entered));
+      const excess = Math.max(0, roundMoney(entered - total));
 
       return {
         totalEntered: entered,
@@ -119,8 +112,8 @@ export default function TablePaymentModal({
       return;
     }
 
-    if (payments.some((p) => (Number(p.amount) || 0) <= 0)) {
-      setError("Todos los métodos de pago deben tener un monto mayor a $0.");
+    if (payments.some((p) => !/^\d+(\.\d{1,2})?$/.test(p.amount) || Number(p.amount) <= 0)) {
+      setError("Cada pago debe ser mayor a $0 y tener hasta dos decimales.");
       return;
     }
 
@@ -134,7 +127,7 @@ export default function TablePaymentModal({
       return;
     }
 
-    const excess = Math.max(0, totalEntered - total);
+    const excess = Math.max(0, roundMoney(totalEntered - total));
     if (excess > cashEntered) {
       setError("El excedente para devuelta solo puede provenir del pago en efectivo.");
       return;
@@ -145,8 +138,8 @@ export default function TablePaymentModal({
       const rawAmount = Number(p.amount) || 0;
       if (p.method === "efectivo" && pendingChange > 0) {
         const discount = Math.min(rawAmount, pendingChange);
-        pendingChange -= discount;
-        return { method: p.method, amount: rawAmount - discount };
+        pendingChange = roundMoney(pendingChange - discount);
+        return { method: p.method, amount: roundMoney(rawAmount - discount) };
       }
       return { method: p.method, amount: rawAmount };
     });
@@ -168,7 +161,7 @@ export default function TablePaymentModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="payment-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4 py-6 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-backdrop/60 px-4 py-6 backdrop-blur-xs"
     >
       <div className="flex max-h-[92dvh] w-full max-w-xl flex-col rounded-2xl border border-border-clear bg-background-div p-5 shadow-2xl sm:p-6">
         {/* Encabezado */}

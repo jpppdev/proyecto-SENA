@@ -10,7 +10,7 @@ export const permissionController = {
     // GET /api/permissions/me
     async getMyPermissions(req, res) {
         try {
-            const data = await permissionService.getMyPermissions(req.user?.id);
+            const data = req.access;
             if (!data) {
                 return res.status(404).json({ message: "Usuario no encontrado" });
             }

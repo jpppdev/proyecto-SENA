@@ -22,6 +22,8 @@ export const inventoryRepository = {
             minStock = 0,
             costPerUnit = 0,
             status = true,
+            expirationDate,
+            isDamaged = false,
         } = inventoryData;
 
         // Definimos la consulta SQL parametrizada
@@ -36,10 +38,10 @@ export const inventoryRepository = {
             current_stock,
             minimum_stock,
             cost_per_unit,
-            is_active
+            is_active, expiration_date, is_damaged
         ) VALUES (
             (SELECT id_supplier FROM suppliers WHERE id_supplier = $1),
-            $2, $3, $4, $5, $6, $7, $8
+            $2, $3, $4, $5, $6, $7, $8, $9, $10
         ) RETURNING id_item AS id;
         `;
 
@@ -54,6 +56,8 @@ export const inventoryRepository = {
             Number(minStock) || 0,
             Number(costPerUnit) || 0,
             status,
+            expirationDate || null,
+            isDamaged,
         ];
 
         // Ejecutamos la consulta usando el pool
@@ -84,7 +88,9 @@ export const inventoryRepository = {
               WHEN current_stock <= minimum_stock THEN 'bajo stock'
               ELSE 'disponible'
             END AS status,
-            is_active AS "isActive"
+            is_active AS "isActive",
+            to_char(expiration_date, 'YYYY-MM-DD') AS "expirationDate",
+            is_damaged AS "isDamaged"
           FROM inventory 
           ORDER BY id_item DESC;
         `;
@@ -116,7 +122,9 @@ export const inventoryRepository = {
               WHEN i.current_stock <= i.minimum_stock THEN 'bajo stock'
               ELSE 'disponible'
             END AS status,
-            i.is_active AS "isActive"
+            i.is_active AS "isActive",
+            to_char(i.expiration_date, 'YYYY-MM-DD') AS "expirationDate",
+            i.is_damaged AS "isDamaged"
           FROM inventory i
           LEFT JOIN suppliers s ON i.id_supplier = s.id_supplier
           WHERE i.id_item = $1;
@@ -135,6 +143,8 @@ export const inventoryRepository = {
             minStock = 0,
             costPerUnit,
             status = true,
+            expirationDate,
+            isDamaged,
         } = inventoryData;
 
         const supplierId = Number.isInteger(Number(provider)) && provider !== "" ? Number(provider) : null;
@@ -149,6 +159,8 @@ export const inventoryRepository = {
             minimum_stock = $6,
             cost_per_unit = COALESCE($7, cost_per_unit),
             is_active = $8,
+            expiration_date = CASE WHEN $10 THEN $11::date ELSE expiration_date END,
+            is_damaged = COALESCE($12, is_damaged),
             last_updated = CURRENT_TIMESTAMP
           WHERE id_item = $9
           RETURNING id_item AS id;
@@ -164,6 +176,9 @@ export const inventoryRepository = {
             costPerUnit !== undefined ? Number(costPerUnit) : null,
             Boolean(status),
             id,
+            expirationDate !== undefined,
+            expirationDate || null,
+            isDamaged ?? null,
         ];
 
         const result = await pool.query(query, values);

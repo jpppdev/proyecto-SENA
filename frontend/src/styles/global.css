@@ -38,6 +38,14 @@
 }
 
 @theme inline {
+    --shadow-sm: 0 1px 3px var(--semantic-shadow-default), 0 1px 2px -1px var(--semantic-shadow-default);
+    --shadow-md: 0 4px 6px -1px var(--semantic-shadow-default), 0 2px 4px -2px var(--semantic-shadow-default);
+    --shadow-lg: 0 10px 15px -3px var(--semantic-shadow-default), 0 4px 6px -4px var(--semantic-shadow-default);
+    --shadow-xl: 0 20px 25px -5px var(--semantic-shadow-default), 0 8px 10px -6px var(--semantic-shadow-default);
+    --shadow-2xl: 0 25px 50px -12px var(--semantic-shadow-raised);
+    --shadow-inner: inset 0 2px 4px var(--semantic-shadow-subtle);
+    --drop-shadow-sm: 0 1px 2px var(--semantic-shadow-default);
+    --drop-shadow-md: 0 3px 3px var(--semantic-shadow-default);
     --color-brand-accent: var(--semantic-brand-accent);
     --color-nav-text: var(--semantic-nav-text);
     --color-nav-border: var(--semantic-nav-border);
@@ -248,6 +256,22 @@
     --swal2-backdrop: color-mix(in oklab, var(--semantic-backdrop) 40%, transparent);
     --swal2-outline: 0 0 0 3px var(--semantic-focus-ring);
     --swal2-timer-progress-bar-background: var(--semantic-text-muted);
+    --swal2-input-border: 1px solid var(--semantic-border-clear);
+    --swal2-input-background: var(--semantic-form-field-background);
+    --swal2-input-box-shadow: inset 0 1px 1px var(--semantic-shadow-subtle);
+    --swal2-input-hover-box-shadow: var(--swal2-input-box-shadow);
+    --swal2-input-focus-border: 1px solid var(--semantic-focus-ring);
+    --swal2-input-focus-box-shadow: var(--swal2-outline);
+    --swal2-validation-message-background: var(--semantic-danger-subtle);
+    --swal2-validation-message-color: var(--semantic-danger-text);
+    --swal2-footer-border-color: var(--semantic-border-clear);
+    --swal2-close-button-color: var(--semantic-text-muted);
+    --swal2-confirm-button-background-color: var(--semantic-brand);
+    --swal2-confirm-button-color: var(--semantic-on-action);
+    --swal2-deny-button-background-color: var(--semantic-danger-action);
+    --swal2-deny-button-color: var(--semantic-on-action);
+    --swal2-cancel-button-background-color: var(--semantic-form-field-background);
+    --swal2-cancel-button-color: var(--semantic-text-primary);
 }
 
 .swal2-icon.swal2-error { color: var(--semantic-danger); border-color: currentColor; }

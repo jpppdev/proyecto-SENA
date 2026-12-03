@@ -3,6 +3,7 @@
 // y mantener el archivo principal de la app limpio.
 
 import { Router } from "express";
+import { requirePermission } from "../../middlewares/permission.middleware.js";
 
 // Importamos el controller de proveedores
 // El router nunca implementa logica,
@@ -18,30 +19,37 @@ const router = Router();
 // Express ejecuta el metodo create del controller.
 router.post(
     "/", 
+    requirePermission("providers", "create"),
     providerController.create
 );
 router.get(
     "/",
+    requirePermission("providers", "view"),
     providerController.getAll
 );
 router.get(
     "/:id",
+    requirePermission("providers", "view"),
     providerController.getById
 );
 router.put(
     "/:id",
+    requirePermission("providers", "edit"),
     providerController.update
 );
 router.patch(
     "/:id/status",
+    requirePermission("providers", "edit"),
     providerController.updateStatus
 );
 router.patch(
     "/:id/disable",
+    requirePermission("providers", "delete"),
     providerController.disable
 );
 router.delete(
     "/:id",
+    requirePermission("providers", "delete"),
     providerController.disable
 );
 
