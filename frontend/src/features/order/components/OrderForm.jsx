@@ -68,7 +68,7 @@ export default function OrderForm({ order }) {
       try {
         const catalog = await getMenu(signal);
         if (signal.aborted) return;
-        const activeItems = catalog.filter(({ isActive }) => isActive);
+        const activeItems = catalog.filter(({ isActive, isAvailable }) => isActive && isAvailable !== false);
         setMenu(activeItems);
       } catch (error) {
         if (!signal.aborted) setMenuError(error.message);

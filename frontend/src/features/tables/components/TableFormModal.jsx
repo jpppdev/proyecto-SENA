@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { X } from "lucide-react";
 import { Button, Input, Select } from "@/shared";
 import { panelClass, secondaryText } from "./tableStyles";
@@ -15,25 +15,15 @@ const ZONE_SUGGESTIONS = ["Salón principal", "Terraza", "Barra", "VIP", "Segund
 
 export default function TableFormModal({ isOpen, onClose, onSubmit, initialTable = null }) {
   const isEditMode = Boolean(initialTable);
-  const [form, setForm] = useState(DEFAULT_FORM);
+  const [form, setForm] = useState(() => initialTable ? {
+    number: String(initialTable.number ?? ""),
+    name: initialTable.name ?? "",
+    zone: initialTable.zone ?? "",
+    capacity: String(initialTable.capacity ?? "4"),
+    status: initialTable.status && initialTable.status !== "unknown" ? initialTable.status : "available",
+  } : DEFAULT_FORM);
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    if (initialTable) {
-      setForm({
-        number: String(initialTable.number ?? ""),
-        name: initialTable.name ?? "",
-        zone: initialTable.zone ?? "",
-        capacity: String(initialTable.capacity ?? "4"),
-        status: initialTable.status && initialTable.status !== "unknown" ? initialTable.status : "available",
-      });
-    } else {
-      setForm(DEFAULT_FORM);
-    }
-    setErrors({});
-  }, [isOpen, initialTable]);
 
   if (!isOpen) return null;
 

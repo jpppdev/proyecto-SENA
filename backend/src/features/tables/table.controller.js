@@ -83,7 +83,7 @@ export const tableController = {
       });
     } catch (err) {
       console.error("ERROR BACKEND TABLES release:", err);
-      res.status(500).json({ error: err.message });
+      res.status(err.status || 500).json({ error: err.message });
     }
   },
 

@@ -24,9 +24,11 @@ const MIME_TO_EXT = {
 const ALLOWED_EXTENSIONS = new Set([".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif", ".bmp"]);
 const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB
 
+import { requireUploadPermission } from "../../middlewares/permission.middleware.js";
+
 const router = Router();
 
-router.post("/:module", async (req, res) => {
+router.post("/:module", requireUploadPermission, async (req, res) => {
   try {
     const moduleName = String(req.params.module || "").trim().toLowerCase();
     if (!ALLOWED_MODULES.has(moduleName)) {

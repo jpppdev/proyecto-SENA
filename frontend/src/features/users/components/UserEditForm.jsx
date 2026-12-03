@@ -152,6 +152,7 @@ export default function UserEditForm() {
 
     try {
       await updateUser(id, result.data);
+      window.dispatchEvent(new Event("users:updated"));
       setIsSuccess(true);
       await showSuccessAlert({
         title: "Usuario actualizado",
@@ -278,7 +279,7 @@ export default function UserEditForm() {
                 SENSIBLES
               </h3>
               <Select variant="create" label="Estado" htmlFor="isActive" name="isActive" value={formData.isActive} onChange={handleChange} error={errors.isActive} options={[{ label: "Activo", value: "true" }, { label: "Inactivo", value: "false" }]} />
-              <Select variant="create" label="Tipo de Usuario" htmlFor="role" name="role" value={formData.role} onChange={handleChange} error={errors.role} options={[{ label: "Administrador", value: "administrador" }, { label: "Mesero", value: "mesero" }, { label: "Empleado", value: "empleado" }, { label: "Cajero", value: "cajero" }, { label: "Usuario Normal", value: "usuario" }]} />
+              <Select variant="create" label="Tipo de Usuario" htmlFor="role" name="role" value={formData.role} onChange={handleChange} error={errors.role} options={[{ label: "Administrador", value: "administrador" }, { label: "Mesero", value: "mesero" }, { label: "Cocinero", value: "cocinero" }, { label: "Empleado", value: "empleado" }, { label: "Cajero", value: "cajero" }, { label: "Usuario Normal", value: "usuario" }]} />
               <Input variant="primary" size="md" label="Contraseña (Opcional)" htmlFor="userPassword" name="userPassword" type="password" value={formData.userPassword} onChange={handleChange} error={errors.userPassword} placeholder="Dejar en blanco para no cambiar" />
             </div>
           </div>

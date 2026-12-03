@@ -18,16 +18,17 @@ import {
 } from "@/shared";
 
 import { Link, useNavigate } from "react-router-dom";
-import { showErrorAlert, showDeleteAlert } from "@/shared/services/alertService";
+import { showDeleteAlert } from "@/shared/services/alertService";
 
 import { logout } from "@/features/auth/schemas/logoutService";
 import { readSessionPayload } from "@/features/auth/session";
 import { usePermissions } from "@/features/permissions";
 import { SupportModal } from "@/features/contact";
+import NotificationHistory from "@/features/home/components/NotificationHistory";
 
 const navLinkClass = "text-sm font-semibold text-nav-text transition-colors hover:text-brand-accent";
 
-export default function Navbar() {
+export default function Navbar({ alerts = [], alertsLoading = false, alertsError = false }) {
   const navigate = useNavigate();
   const userId = Number(readSessionPayload()?.id);
   const { user, isAdmin, can } = usePermissions();
@@ -37,16 +38,6 @@ export default function Navbar() {
     document.documentElement.classList.contains("dark")
   );
   const [showSupportModal, setShowSupportModal] = useState(false);
-
-  const handleContactClick = (e) => {
-    e.preventDefault();
-
-    showErrorAlert({
-      title: "Error inesperado",
-      text: "Ha ocurrido un error inesperado al acceder a Contacto.",
-      timer: 2500,
-    });
-  };
 
   // Cambiar entre modo claro y oscuro
   const handleTheme = () => {
@@ -60,15 +51,6 @@ export default function Navbar() {
     } catch {
       // El tema sigue disponible durante la sesión si el navegador bloquea el almacenamiento.
     }
-  };
-
-  // Mostrar notificaciones
-  const handleNotifications = () => {
-    showErrorAlert({
-      title: "Notificaciones",
-      text: "No tienes notificaciones nuevas.",
-      timer: 2500,
-    });
   };
 
   const handleLogout = async () => {
@@ -195,15 +177,40 @@ export default function Navbar() {
               </IconButton>
 
               {/* Notificaciones */}
-              <IconButton
-                onClick={handleNotifications}
-                className="text-nav-text! hover:bg-nav-hover/70!"
-                ariaLabel="Ver notificaciones"
-                hitSize={44}
-                iconSize={22}
-              >
-                <Bell />
-              </IconButton>
+              <Dropdown className="max-sm:static!">
+                <DropdownTrigger>
+                  <IconButton
+                    className="relative text-nav-text! hover:bg-nav-hover/70!"
+                    ariaLabel={alerts.length ? `Ver notificaciones (${alerts.length})` : "Ver notificaciones"}
+                    hitSize={44}
+                    iconSize={22}
+                  >
+                    <Bell aria-hidden="true" />
+                    {alerts.length > 0 && (
+                      <span aria-hidden="true" className="absolute top-0 right-0 grid size-5 place-items-center rounded-full bg-danger-emphasis text-xs font-bold text-white">
+                        {alerts.length}
+                      </span>
+                    )}
+                  </IconButton>
+                </DropdownTrigger>
+                <DropdownContent className="right-3 max-h-[60dvh] w-[min(22rem,calc(100vw-1.5rem))] overflow-y-auto! border-menu-border bg-menu-background! text-nav-text! max-sm:top-16 sm:right-0">
+                  <p className="px-3 py-2 text-sm font-bold">Notificaciones</p>
+                  {alerts.map(({ title, description, tone, to }) => (
+                    <DropdownItem key={title} asChild>
+                      <Link to={to}>
+                        <span className={`block text-sm font-semibold ${tone === "red" ? "text-danger-emphasis" : ""}`}>{title}</span>
+                        <span className="block text-xs">{description}</span>
+                      </Link>
+                    </DropdownItem>
+                  ))}
+                  {(alertsError || alertsLoading || !alerts.length) && (
+                    <p role="status" className="px-3 py-2 text-sm">
+                      {alertsError ? "Parte de las alertas no se pudo actualizar." : alertsLoading ? "Cargando alertas…" : "No hay alertas por el momento."}
+                    </p>
+                  )}
+                  <NotificationHistory />
+                </DropdownContent>
+              </Dropdown>
             </div>
 
             {/* Menú de usuario */}

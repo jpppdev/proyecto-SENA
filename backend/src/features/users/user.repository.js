@@ -51,7 +51,8 @@ export const userRepository = {
                 `SELECT id_rol FROM roles WHERE nombre_rol = $1 LIMIT 1`,
                 [normalizedRole]
             );
-            const idRol = roleRes.rows[0]?.id_rol || 1;
+            const idRol = roleRes.rows[0]?.id_rol;
+            if (!idRol) throw Object.assign(new Error("Selecciona un rol válido."), { status: 400 });
 
             const fullQuery = `
             INSERT INTO usuarios (
@@ -289,7 +290,8 @@ export const userRepository = {
                 `SELECT id_rol FROM roles WHERE nombre_rol = $1 LIMIT 1`,
                 [normalizedRole]
             );
-            const idRol = roleRes.rows[0]?.id_rol || 1;
+            const idRol = roleRes.rows[0]?.id_rol;
+            if (!idRol) throw Object.assign(new Error("Selecciona un rol válido."), { status: 400 });
 
             const hasPassword = userPassword && String(userPassword).trim().length > 0;
             const fullQuery = hasPassword

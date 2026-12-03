@@ -81,9 +81,11 @@ export async function updateOrder(id, orderData) {
 
   if (!response.ok) {
     const error = await response.json();
+    if (error.code === "ORDER_STOCK_SHORTAGE") window.dispatchEvent(new Event("orders:updated"));
     throw Object.assign(new Error(error.message || error.error || "Error al actualizar la orden"), { status: response.status });
   }
 
+  window.dispatchEvent(new Event("orders:updated"));
   return response.json();
 }
 

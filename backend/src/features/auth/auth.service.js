@@ -7,9 +7,12 @@ import { sendRecoveryEmail, verifyEmailDomain } from "../../config/mailer.js";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-const DEFAULT_JWT_SECRET = "ee8TMRCy2AqKoWblBOFgK824RZ9MMUh1lcyvgi4pR6g";
 
 export const authService = { 
+    async countBlockedAccounts() {
+        return authRepository.countBlockedAccounts();
+    },
+
     async login(credentials) {
         const email = String(credentials?.email || credentials?.userEmail || "").trim();
         const password = String(credentials?.password || credentials?.userPassword || "");
@@ -20,36 +23,29 @@ export const authService = {
             throw new Error("Credenciales inválidas"); 
         } 
 
-        // Soporta hash de bcrypt ($2a$, $2b$, $2y$) o texto plano (con o sin espacios accidentales)
-        const storedPassword = String(user.user_password ?? user.password ?? "");
-        let isMatch = false;
+        const storedPassword = String(user.user_password ?? "");
+        const isMatch = /^\$2[aby]\$/.test(storedPassword) &&
+            await bcrypt.compare(password, storedPassword.replace(/^\$2y\$/, "$2b$"));
 
-        if (storedPassword.startsWith("$2")) {
-            isMatch = await bcrypt.compare(password, storedPassword);
-            if (!isMatch && password.trim() !== password) {
-                isMatch = await bcrypt.compare(password.trim(), storedPassword);
-            }
-        } else {
-            isMatch =
-                password === storedPassword ||
-                password.trim() === storedPassword.trim();
+        if (user.is_active === false && isMatch) {
+            throw new Error("Tu cuenta está deshabilitada. Contacta al administrador");
+        }
+
+        if (user.is_active !== false && await authRepository.recordLoginAttempt(user.user_email || email, isMatch)) {
+            throw new Error("Cuenta bloqueada temporalmente por 3 intentos fallidos. Intenta de nuevo en 15 minutos.");
         }
 
         if (!isMatch) { 
             throw new Error("Credenciales inválidas"); 
         } 
 
-        if (user.is_active === false) {
-            throw new Error("Tu cuenta está deshabilitada. Contacta al administrador");
-        }
-
         const roleName = user.roleName || (user.isSuperUser ? "administrador" : "usuario");
         const isSuperUser = Boolean(user.isSuperUser || roleName === "administrador");
 
         const token = jwt.sign( 
             { id: user.id, email: user.user_email, name: user.user_name, roleName, isSuperUser }, 
-            process.env.JWT_SECRET || DEFAULT_JWT_SECRET, 
-            { expiresIn: process.env.JWT_EXPIRES || "8h" }, 
+            process.env.JWT_SECRET,
+            { algorithm: "HS256", expiresIn: process.env.JWT_EXPIRES || "8h" },
         ); 
         
         return { 

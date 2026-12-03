@@ -35,6 +35,7 @@ export default function InventoryCreateForm() {
     status: true,
     provider: "",
     expirationDate: "",
+    isDamaged: false,
     notes: "",
   });
 
@@ -211,6 +212,10 @@ export default function InventoryCreateForm() {
           <CardSection icon={<FileText size={20} />} title="Información adicional">
             <div className="[&>div]:!w-full">
               <Input type="date" variant="primary" size="md" label="Fecha de vencimiento (opcional)" htmlFor="expirationDate" name="expirationDate" value={formData.expirationDate} onChange={handleChange} error={errors.expirationDate} />
+              <label className="flex items-center gap-2 text-caption">
+                <input type="checkbox" name="isDamaged" checked={formData.isDamaged} onChange={handleChange} className="accent-brand" />
+                Producto averiado
+              </label>
             </div>
             <div className="w-full">
               <label className="block text-caption font-bold text-text-secondary mb-1 uppercase">Notas internas</label>

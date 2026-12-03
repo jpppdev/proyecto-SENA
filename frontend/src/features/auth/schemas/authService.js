@@ -2,6 +2,17 @@ import { API_URL } from "@/features/config";
 
 const AUTH_API_URL = `${API_URL}/auth`;
 
+export async function getBlockedAccountCount(signal) {
+  const token = sessionStorage.getItem("token");
+  const response = await fetch(`${AUTH_API_URL}/blocked-count`, {
+    signal,
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!response.ok) throw new Error("No se pudo obtener el total de cuentas bloqueadas.");
+  const { count } = await response.json();
+  return count;
+}
+
 export async function login(userData) {
   const email = String(userData.email || userData.userEmail || "").trim();
   const password = String(userData.password || userData.userPassword || "");
