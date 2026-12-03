@@ -71,8 +71,10 @@ router.post("/:module", async (req, res) => {
     const filePath = path.join(moduleDir, savedFileName);
     await fs.writeFile(filePath, buffer);
 
-    const publicPath = `/uploads/${moduleName}/${savedFileName}`;
-    const publicUrl = `${req.protocol}://${req.get("host")}${publicPath}`;
+    const publicPath = `/api/uploads/${moduleName}/${savedFileName}`;
+    const forwardedProto = req.headers["x-forwarded-proto"];
+    const protocol = forwardedProto ? String(forwardedProto).split(",")[0].trim() : req.protocol;
+    const publicUrl = `${protocol}://${req.get("host")}${publicPath}`;
 
     return res.status(201).json({
       message: "Imagen guardada correctamente",
