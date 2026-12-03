@@ -1,3 +1,4 @@
+import { getPdfTheme } from "@/shared/services/pdfTheme";
 import { useState } from "react";
 import { Button } from "@/shared";
 import { X, Check } from "lucide-react";
@@ -73,6 +74,7 @@ export default function ReportConfigModal({ isOpen, onClose, data = [] }) {
         
       } else if (format === "PDF") {
         const doc = new jsPDF();
+        const { table } = getPdfTheme(doc);
         
         doc.setFontSize(18);
         doc.text("Reporte de Usuarios - Aurum", 14, 22);
@@ -85,7 +87,7 @@ export default function ReportConfigModal({ isOpen, onClose, data = [] }) {
           head: [headers],
           body: body,
           theme: 'grid',
-          headStyles: { fillColor: [217, 101, 2] }, 
+          ...table,
         });
 
         doc.save("Reporte_Usuarios_Aurum.pdf");

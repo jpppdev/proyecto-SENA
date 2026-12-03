@@ -115,7 +115,7 @@ export default function SupportModal({ isOpen, onClose }) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="support-modal-title"
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-2 backdrop-blur-xs sm:items-center sm:p-4 md:p-6"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-backdrop/60 p-2 backdrop-blur-xs sm:items-center sm:p-4 md:p-6"
     >
       <div className="flex max-h-[94dvh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-border-clear bg-background-div shadow-2xl sm:max-h-[92dvh]">
         {/* Encabezado */}

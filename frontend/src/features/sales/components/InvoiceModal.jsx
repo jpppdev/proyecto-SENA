@@ -32,7 +32,7 @@ export default function InvoiceModal({ isOpen, invoice, onClose }) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="invoice-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4 py-6 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-backdrop/60 px-4 py-6 backdrop-blur-xs"
     >
       <div className="flex max-h-[92dvh] w-full max-w-lg flex-col rounded-2xl border border-border-clear bg-background-div p-5 shadow-2xl sm:p-6">
         <div className="flex items-center justify-between border-b border-border-clear pb-4">

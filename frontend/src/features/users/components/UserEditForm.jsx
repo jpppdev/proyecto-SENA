@@ -200,7 +200,7 @@ export default function UserEditForm() {
                   {existingAvatar ? (
                     <>
                       <img src={existingAvatar} alt="Foto actual" className="h-full w-full object-cover opacity-80" />
-                      <span className="absolute bottom-1 rounded bg-black/60 px-1.5 py-0.5 text-[9px] font-bold text-white">Cambiar</span>
+                      <span className="absolute bottom-1 rounded bg-backdrop/60 px-1.5 py-0.5 text-[9px] font-bold text-on-photo">Cambiar</span>
                     </>
                   ) : (
                     <>

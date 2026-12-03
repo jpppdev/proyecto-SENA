@@ -8,6 +8,7 @@ import {
   Moon,
   ChevronDown,
   Menu,
+  Headset,
 } from "lucide-react";
 import {
   IconButton,
@@ -117,15 +118,6 @@ export default function Navbar({ alerts = [], alertsLoading = false, alertsError
               </Link>
             </li>
 
-            <li>
-              <button
-                type="button"
-                onClick={() => setShowSupportModal(true)}
-                className={`${navLinkClass} cursor-pointer`}
-              >
-                Soporte técnico
-              </button>
-            </li>
           </ul>
 
           {/* Botones de acciones */}
@@ -176,6 +168,18 @@ export default function Navbar({ alerts = [], alertsLoading = false, alertsError
                 {darkMode ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
               </IconButton>
 
+              <IconButton
+                onClick={() => setShowSupportModal(true)}
+                className="text-nav-text! hover:bg-nav-hover/70!"
+                ariaLabel="Abrir soporte técnico"
+                aria-haspopup="dialog"
+                title="Soporte técnico"
+                hitSize={44}
+                iconSize={22}
+              >
+                <Headset aria-hidden="true" />
+              </IconButton>
+
               {/* Notificaciones */}
               <Dropdown className="max-sm:static!">
                 <DropdownTrigger>
@@ -187,7 +191,7 @@ export default function Navbar({ alerts = [], alertsLoading = false, alertsError
                   >
                     <Bell aria-hidden="true" />
                     {alerts.length > 0 && (
-                      <span aria-hidden="true" className="absolute top-0 right-0 grid size-5 place-items-center rounded-full bg-danger-emphasis text-xs font-bold text-white">
+                      <span aria-hidden="true" className="absolute top-0 right-0 grid size-5 place-items-center rounded-full bg-danger-emphasis text-xs font-bold text-on-action">
                         {alerts.length}
                       </span>
                     )}

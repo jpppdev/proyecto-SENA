@@ -1,3 +1,4 @@
+import { getPdfTheme } from "@/shared/services/pdfTheme";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 
@@ -20,40 +21,41 @@ export function generateInvoicePdf(invoice) {
   if (!invoice) return;
 
   const doc = new jsPDF({ unit: "mm", format: "a4" });
+  const { text, muted, accent, border, table } = getPdfTheme(doc);
   const invoiceNumber = invoice.invoiceNumber || `FAC-${String(invoice.id || 1).padStart(5, "0")}`;
 
   // Encabezado del restaurante
   doc.setFont("helvetica", "bold");
   doc.setFontSize(18);
-  doc.setTextColor(45, 34, 28);
+  doc.setTextColor(...text);
   doc.text("RESTAURANTE AURUM", 14, 20);
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(10);
-  doc.setTextColor(100, 90, 82);
+  doc.setTextColor(...muted);
   doc.text("NIT: 900.123.456-7 · Régimen Simple", 14, 26);
   doc.text("Factura de Venta POS", 14, 31);
 
   // Número de factura a la derecha
   doc.setFont("helvetica", "bold");
   doc.setFontSize(14);
-  doc.setTextColor(120, 72, 42);
+  doc.setTextColor(...accent);
   doc.text(invoiceNumber, 196, 20, { align: "right" });
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(10);
-  doc.setTextColor(60, 50, 45);
+  doc.setTextColor(...text);
   doc.text(`Fecha: ${formatDateTime(invoice.paidAt || invoice.createdAt)}`, 196, 27, {
     align: "right",
   });
 
   // Línea separadora
-  doc.setDrawColor(215, 205, 195);
+  doc.setDrawColor(...border);
   doc.line(14, 36, 196, 36);
 
   // Datos de la venta
   doc.setFontSize(10);
-  doc.setTextColor(45, 34, 28);
+  doc.setTextColor(...text);
   doc.text(`Mesa: ${invoice.tableName || "Mesa"}`, 14, 44);
   doc.text(`Mesero: ${invoice.waiterName || "Sin asignar"}`, 14, 50);
   doc.text(`Cliente: ${invoice.customerName || "Cliente general"}`, 110, 44);
@@ -75,14 +77,14 @@ export function generateInvoicePdf(invoice) {
     startY: 58,
     head: [["Producto", "Cant.", "Precio Unit.", "Subtotal"]],
     body: rows,
+    ...table,
     styles: {
+      ...table.styles,
       fontSize: 9.5,
       cellPadding: 3,
-      textColor: [45, 34, 28],
     },
     headStyles: {
-      fillColor: [120, 72, 42],
-      textColor: [255, 255, 255],
+      ...table.headStyles,
       fontStyle: "bold",
     },
     columnStyles: {
@@ -128,7 +130,7 @@ export function generateInvoicePdf(invoice) {
 
   y += 10;
   doc.setFontSize(9.5);
-  doc.setTextColor(110, 100, 92);
+  doc.setTextColor(...muted);
   doc.text("¡Gracias por su visita a Restaurante Aurum!", 105, y, { align: "center" });
 
   doc.save(`Factura_${invoiceNumber}.pdf`);

@@ -180,6 +180,15 @@
     --semantic-cancel-action-hover: var(--color-gray-300);
     --semantic-cancel-action-text: var(--color-gray-800);
     --semantic-backdrop: var(--color-black);
+    --semantic-shadow-subtle: color-mix(in srgb, var(--semantic-backdrop) 5%, transparent);
+    --semantic-shadow-default: color-mix(in srgb, var(--semantic-backdrop) 10%, transparent);
+    --semantic-shadow-raised: color-mix(in srgb, var(--semantic-backdrop) 25%, transparent);
+    --semantic-print-text: var(--color-primary-950);
+    --semantic-print-muted: var(--color-gray-700);
+    --semantic-print-accent: var(--color-copper-900);
+    --semantic-print-on-accent: var(--color-white);
+    --semantic-print-border: var(--color-gray-200);
+    --semantic-print-paper: var(--color-white);
     --semantic-on-photo: var(--color-white);
     --semantic-on-action: var(--color-white);
     --semantic-success-emblem: var(--color-primary-950);

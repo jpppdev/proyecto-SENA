@@ -1,3 +1,4 @@
+import { getPdfTheme } from "@/shared/services/pdfTheme";
 
 import { useState } from "react";
 import { Button } from "@/shared";
@@ -123,6 +124,7 @@ export default function InventoryReportConfigModal({
       // Generar PDF
       } else if (format === "PDF") {
         const doc = new jsPDF();
+        const { table } = getPdfTheme(doc);
 
         doc.setFontSize(18);
         doc.text("Reporte de Inventario - Aurum", 14, 22);
@@ -137,9 +139,7 @@ export default function InventoryReportConfigModal({
           head: [headers],
           body: body,
           theme: "grid",
-          headStyles: {
-            fillColor: [217, 101, 2],
-          },
+          ...table,
         });
 
         doc.save("Reporte_Inventario_Aurum.pdf");
