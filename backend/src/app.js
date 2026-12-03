@@ -42,8 +42,9 @@ app.use(cors({ origin: [
 //Sin este middleware, req, body, seria undefined
 app.use(express.json({ limit: "25mb" }));
 
-// Servir archivos de imágenes guardados en backend/uploads
+// Servir archivos de imágenes guardados en backend/uploads (tanto /uploads como /api/uploads para proxies)
 app.use("/uploads", express.static(path.resolve(__dirname, "../uploads")));
+app.use("/api/uploads", express.static(path.resolve(__dirname, "../uploads")));
 
 // Protección global contra inyecciones SQL en query, params y body
 app.use(sqlInjectionGuard);
